@@ -53,7 +53,7 @@ public class ValkawClient implements ClientModInitializer {
 				.orElse("");
 	}
 
-	/** Window title: Valkaw <profile> <mc> <version>, e.g. Valkaw Sodium 26.3 v1.0.7.2. */
+	/** Window title: Valkaw <profile> <mc> <version>, e.g. Valkaw Sodium 26.3 v1.0.7.3. */
 	public static String windowTitle() {
 		String profile = FabricLoader.getInstance().isModLoaded("vulkanmod") ? "Vulkan" : "Sodium";
 		String mcVersion = mcVersion();
