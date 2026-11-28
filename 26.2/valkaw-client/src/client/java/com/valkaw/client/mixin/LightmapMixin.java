@@ -24,11 +24,20 @@ public class LightmapMixin {
 	private void valkaw$fullbright(LightmapRenderState state, CallbackInfo ci) {
 		boolean active = FullbrightModule.isActive();
 		if (!active) {
-			// When fullbright just turned off, the UBO still holds the forced
-			// brightness from the last frame it was on. Force one rebuild so
-			// the vanilla lightmap (real gamma) is written back to the GPU.
+			// When fullbright just turned off, the state still holds the forced
+			// values from the last bright frame. Reset them to neutral AND force
+			// one rebuild so vanilla writes the real-gamma lightmap to the UBO.
 			if (valkaw$wasBright) {
+				// Reset every field we touched back to neutral so vanilla's own
+				// lightmap rebuild (triggered by needsUpdate) produces the real
+				// gamma-driven lightmap instead of reusing our forced values.
 				state.needsUpdate = true;
+				state.skyFactor = 0.0F;
+				state.blockFactor = 0.0F;
+				state.brightness = 0.0F;
+				state.darknessEffectScale = 1.0F;
+				state.nightVisionEffectIntensity = 0.0F;
+				state.bossOverlayWorldDarkening = 1.0F;
 				valkaw$wasBright = false;
 			}
 			return;
