@@ -16,11 +16,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Lightmap.class)
 public class LightmapMixin {
+	// Tracks whether fullbright was applied on the previous frame so we know when
+	// it just turned off and the UBO still holds the forced-bright values.
+	private static boolean valkaw$wasBright;
+
 	@Inject(method = "render", at = @At("HEAD"))
 	private void valkaw$fullbright(LightmapRenderState state, CallbackInfo ci) {
-		if (!FullbrightModule.isActive()) {
+		boolean active = FullbrightModule.isActive();
+		if (!active) {
+			// When fullbright just turned off, the UBO still holds the forced
+			// brightness from the last frame it was on. Force one rebuild so
+			// the vanilla lightmap (real gamma) is written back to the GPU.
+			if (valkaw$wasBright) {
+				state.needsUpdate = true;
+				valkaw$wasBright = false;
+			}
 			return;
 		}
+		valkaw$wasBright = true;
 		state.needsUpdate = true;
 		state.skyFactor = 1.0F;
 		state.blockFactor = 1.0F;

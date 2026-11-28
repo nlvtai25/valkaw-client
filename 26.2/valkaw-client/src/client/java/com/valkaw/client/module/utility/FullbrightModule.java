@@ -27,11 +27,26 @@ public class FullbrightModule extends Module {
 	@Override
 	public void onKey() {
 		bright = !bright;
+		org.slf4j.LoggerFactory.getLogger("Valkaw").info("[Valkaw] Fullbright onKey -> bright={}", bright);
 	}
 
 	/** Whether the fullbright function is currently active. */
 	public static boolean isActive() {
 		Module module = ModuleManager.get().byId("fullbright");
 		return module instanceof FullbrightModule fb && fb.bright;
+	}
+
+	@Override
+	public void writeExtra(com.google.gson.JsonObject json) {
+		super.writeExtra(json);
+		json.addProperty("bright", bright);
+	}
+
+	@Override
+	public void readExtra(com.google.gson.JsonObject json) {
+		super.readExtra(json);
+		if (json.has("bright")) {
+			bright = json.get("bright").getAsBoolean();
+		}
 	}
 }
