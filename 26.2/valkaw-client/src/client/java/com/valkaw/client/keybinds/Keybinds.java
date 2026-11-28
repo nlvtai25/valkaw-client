@@ -53,7 +53,21 @@ public final class Keybinds {
 			return false;
 		}
 		KeyMapping mapping = MAPPINGS.get(module.id());
-		int key = mapping != null ? ((KeyMappingAccessor) mapping).valkaw$getBoundKey().getValue() : module.key();
+		int key = -1;
+		if (mapping != null)
+		{
+			int bound = ((KeyMappingAccessor) mapping).valkaw$getBoundKey().getValue();
+			if (bound >= 0)
+			{
+				key = bound;
+			}
+		}
+		if (key < 0)
+		{
+			// No usable vanilla binding (e.g. never saved to options.txt): fall
+			// back to the module's own key so the toggle always works.
+			key = module.key();
+		}
 		if (key < 0)
 		{
 			return false;
