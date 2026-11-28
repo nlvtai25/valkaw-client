@@ -109,7 +109,7 @@ public final class Keybinds {
 				// First sight: trusted the live vanilla binding, which may have
 				// loaded a different key from options.txt than the module's own
 				// config; align both sides on it.
-				if (key != bound)
+				if (bound > 0 && key != bound)
 				{
 					module.setKey(bound);
 					changed = true;
@@ -130,7 +130,12 @@ public final class Keybinds {
 				continue;
 			}
 			// The vanilla side moved (player edited Controls): adopt it on the module.
-			module.setKey(bound);
+			// Never adopt an invalid (negative) bound: UNKNOWN(-1) from a reset mapping
+			// would be written into the module key and permanently disable the toggle.
+			if (bound > 0)
+			{
+				module.setKey(bound);
+			}
 			changed = true;
 			LAST.put(module.id(), bound);
 		}
