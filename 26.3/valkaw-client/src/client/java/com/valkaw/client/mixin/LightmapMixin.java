@@ -1,6 +1,6 @@
 package com.valkaw.client.mixin;
 
-import com.valkaw.client.module.ModuleManager;
+import com.valkaw.client.module.utility.FullbrightModule;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LightmapMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void valkaw$fullbright(LightmapRenderState state, CallbackInfo ci) {
-		if (!ModuleManager.isOn("fullbright")) {
+		if (!FullbrightModule.isActive()) {
 			return;
 		}
 		state.needsUpdate = true;
