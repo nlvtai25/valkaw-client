@@ -3,7 +3,9 @@ package com.valkaw.client.keybinds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.ModuleManager;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import com.valkaw.client.mixin.KeyMappingAccessor;
 import net.minecraft.client.KeyMapping;
@@ -20,6 +22,7 @@ public final class Keybinds {
 	private static final Map<String, Integer> LAST = new LinkedHashMap<>();
 	private static final String NAME = "key.valkawclient.";
 	private static boolean registered;
+	private static final List<KeyMapping> CREATED = new ArrayList<>();
 
 	private Keybinds()
 	{
@@ -40,9 +43,17 @@ public final class Keybinds {
 			{
 				continue;
 			}
-			MAPPINGS.put(module.id(), new KeyMapping(
-					NAME + module.id().replace('-', '_'), InputConstants.Type.KEYBOARD, module.key(), category));
+			KeyMapping mapping = new KeyMapping(
+					NAME + module.id().replace('-', '_'), InputConstants.Type.KEYBOARD, module.key(), category);
+			MAPPINGS.put(module.id(), mapping);
+			CREATED.add(mapping);
 		}
+	}
+
+	/** Bindings created for Controls; Options appends them once it is constructed. */
+	public static List<KeyMapping> registered()
+	{
+		return CREATED;
 	}
 
 	/** Key state as bound in Controls, which may differ from the key stored on the module. */

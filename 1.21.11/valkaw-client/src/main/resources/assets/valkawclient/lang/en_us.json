@@ -5,15 +5,8 @@
 	"key.valkawclient.freelook": "Freelook",
 	"key.valkawclient.fullbright": "Fullbright",
 	"key.valkawclient.zoom": "Zoom",
-	"key.valkawclient.auto_text": "Auto Text",
-	"key.valkawclient.better_tooltips": "Better Tooltips",
-	"key.valkawclient.block_outline": "Block Outline",
-	"key.valkawclient.chat_timestamps": "Chat Timestamps",
 	"key.valkawclient.hideplayers": "Hide Players",
 	"key.valkawclient.no_bobbing": "No Bobbing",
-	"key.valkawclient.no_fire": "No Fire Overlay",
-	"key.valkawclient.no_hurt_cam": "No Hurt Cam",
-	"key.valkawclient.no_pumpkin": "No Pumpkin Blur",
 	"key.valkawclient.toggle_sneak": "Toggle Sneak",
 	"key.valkawclient.toggle_sprint": "Toggle Sprint"
 }

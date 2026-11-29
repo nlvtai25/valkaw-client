@@ -21,6 +21,7 @@
 		"CameraMixin",
 		"ItemInHandRendererMixin",
 		"LightmapMixin",
+		"OptionsKeybindsMixin",
 		"MultiPlayerGameModeMixin",
 		"LevelRendererMixin",
 		"FogRendererAccessor",
