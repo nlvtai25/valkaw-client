@@ -3,6 +3,7 @@ package com.valkaw.client.module.utility;
 import com.valkaw.client.keybinds.Keybinds;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 public class HidePlayersModule extends Module {
 	public HidePlayersModule() {
 		super("hideplayers", "Hide Players", Category.UTILITY);
+		setKey(GLFW.GLFW_KEY_H);
 	}
 
 	/** Show an action-bar confirmation when toggled via its keybind. */

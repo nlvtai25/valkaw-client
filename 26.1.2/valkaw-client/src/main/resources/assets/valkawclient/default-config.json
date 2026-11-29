@@ -573,6 +573,18 @@
         "useGlobal": false
       },
       "opacity": 0
+    },
+    "hideplayers": {
+      "enabled": true,
+      "key": 72,
+      "style": {
+        "mode": "HEX",
+        "basic": "&b",
+        "color": -5141249,
+        "color2": -5141249,
+        "prefix": "",
+        "useGlobal": false
+      }
     }
   }
 }
