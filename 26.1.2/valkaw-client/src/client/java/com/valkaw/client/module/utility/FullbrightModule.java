@@ -8,7 +8,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Fullbright effect, toggled by its keybind (G) as a self-contained function,
  * independent of the module's manual on/off switch. The brightness is applied by
- * LightmapMixin / LightTextureMixin via {@link #isActive()}.
+ * LightmapMixin via {@link #isActive()}.
  */
 public class FullbrightModule extends Module {
 	private boolean bright;

@@ -21,7 +21,6 @@
 		"CameraMixin",
 		"ItemInHandRendererMixin",
 		"LightmapMixin",
-		"LightTextureMixin",
 		"MultiPlayerGameModeMixin",
 		"LevelRendererMixin",
 		"LivingEntityRendererMixin",
