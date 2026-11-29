@@ -15,8 +15,8 @@ JAVA_HOME=$HOME/.local/share/jdk-25 ./gradlew jar -Pvalkaw_variant=vulkan --no-c
 
 # 2. Copy sẵn 2 jar 26.2 vào cache của launcher (~/.valkaw/launcher/clients/26.2/)
 mkdir -p ~/.valkaw/launcher/clients/26.2
-cp build/libs/valkawclient-1.0.6-sodium.jar ~/.valkaw/launcher/clients/26.2/sodium.jar
-cp build/libs/valkawclient-1.0.6-vulkan.jar ~/.valkaw/launcher/clients/26.2/vulkan.jar
+cp build/libs/valkawclient-1.0.8-sodium.jar ~/.valkaw/launcher/clients/26.2/sodium.jar
+cp build/libs/valkawclient-1.0.8-vulkan.jar ~/.valkaw/launcher/clients/26.2/vulkan.jar
 
 # 3. Test và build lại launcher Linux
 cd ../valkaw-launcher
