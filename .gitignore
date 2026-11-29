@@ -45,6 +45,9 @@ init
 # generated build output and Gradle caches are excluded.
 /*/valkaw-client/build/
 /*/valkaw-client/.gradle/
+/*/valkaw-client/bin/
+/*/valkaw-client/hs_err_pid*.log
+/*/valkaw-client/replay_pid*.log
 
 # generated assets (not source)
 graphify-out/
