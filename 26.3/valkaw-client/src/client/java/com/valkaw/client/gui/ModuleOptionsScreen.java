@@ -823,6 +823,10 @@ public class ModuleOptionsScreen extends Screen {
 	@Override
 	public void onClose() {
 		if (module instanceof AutoTextModule) {
+			if (atEditing >= 0) {
+				atEntries.get(atEditing).text = atBuffer;
+				atEditing = -1;
+			}
 			applyAt();
 		}
 		ModuleManager.get().save();
