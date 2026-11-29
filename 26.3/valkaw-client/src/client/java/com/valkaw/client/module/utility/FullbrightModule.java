@@ -27,7 +27,6 @@ public class FullbrightModule extends Module {
 	@Override
 	public void onKey() {
 		bright = !bright;
-		org.slf4j.LoggerFactory.getLogger("Valkaw").info("[Valkaw] Fullbright onKey -> bright={}", bright);
 	}
 
 	/** Whether the fullbright function is currently active. */
