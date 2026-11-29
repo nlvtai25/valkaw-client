@@ -516,7 +516,7 @@ export const DOWNLOADS: DownloadBuild[] = [
     releaseDate: '2026-11-29',
     sizeMB: 28.9,
     file: 'valkaw-sodium-1.21.11-1.0.8.jar',
-    sha256: '54dc2040db69214988c8cb8dc041cc3d0d415bd1cf9a989864e7ebf2b1f576fd',
+    sha256: 'f9a1a61511d84fe5881da38664634153dc7dcc8399ef15e6fa49e400d3e6b19b',
     changelog: [
       { type: 'added', text: 'All eight module key binds now appear in Options > Controls under their own Valkaw Settings category, registered through Fabric\u2019s key mapping API.' },
       { type: 'fixed', text: 'Fullbright on 26.x restores the lightmap state when toggled off, so pressing G again no longer leaves the world bright.' },
@@ -532,7 +532,7 @@ export const DOWNLOADS: DownloadBuild[] = [
     releaseDate: '2026-11-29',
     sizeMB: 45.3,
     file: 'valkaw-vulkan-1.21.11-1.0.8.jar',
-    sha256: 'dc6ebe20a5dffda206bae057bcbe482257d4b5e6e4ba42f4dc8f27d4f54d6977',
+    sha256: '3288ed5ed6c7b501054d420fd9d5267411834874aced1874f2510bebcaf5d542',
     changelog: [
       { type: 'added', text: 'Valkaw Settings category in Options > Controls, holding all eight module key binds on the Vulkan build as well.' },
       { type: 'fixed', text: 'Fullbright on 26.1.2 and 26.2 restores the lightmap state when toggled off, so the world is no longer left bright.' },
