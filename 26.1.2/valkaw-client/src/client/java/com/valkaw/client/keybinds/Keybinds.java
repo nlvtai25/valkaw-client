@@ -3,18 +3,16 @@ package com.valkaw.client.keybinds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.ModuleManager;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import com.valkaw.client.mixin.KeyMappingAccessor;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 /**
  * Mirrors every key-driven module onto a vanilla key bind so the player can change
- * it in Options > Controls, under the "Valkaw Client" category, and have that
+ * it in Options > Controls, under the "Valkaw Settings" category, and have that
  * binding persist in options.txt like any other key.
  */
 public final class Keybinds {
@@ -22,7 +20,6 @@ public final class Keybinds {
 	private static final Map<String, Integer> LAST = new LinkedHashMap<>();
 	private static final String NAME = "key.valkawclient.";
 	private static boolean registered;
-	private static final List<KeyMapping> CREATED = new ArrayList<>();
 
 	private Keybinds()
 	{
@@ -43,17 +40,9 @@ public final class Keybinds {
 			{
 				continue;
 			}
-			KeyMapping mapping = new KeyMapping(
-					NAME + module.id().replace('-', '_'), InputConstants.Type.KEYSYM, module.key(), category);
-			MAPPINGS.put(module.id(), mapping);
-			CREATED.add(mapping);
+			MAPPINGS.put(module.id(), KeyMappingHelper.registerKeyMapping(new KeyMapping(
+					NAME + module.id().replace('-', '_'), InputConstants.Type.KEYSYM, module.key(), category)));
 		}
-	}
-
-	/** Bindings created for Controls; Options appends them once it is constructed. */
-	public static List<KeyMapping> registered()
-	{
-		return CREATED;
 	}
 
 	/** Key state as bound in Controls, which may differ from the key stored on the module. */
@@ -67,7 +56,7 @@ public final class Keybinds {
 		int key = -1;
 		if (mapping != null)
 		{
-			int bound = ((KeyMappingAccessor) mapping).valkaw$getBoundKey().getValue();
+			int bound = KeyMappingHelper.getBoundKeyOf(mapping).getValue();
 			if (bound >= 0)
 			{
 				key = bound;
@@ -112,7 +101,7 @@ public final class Keybinds {
 				continue;
 			}
 			KeyMapping mapping = entry.getValue();
-			int bound = ((KeyMappingAccessor) mapping).valkaw$getBoundKey().getValue();
+			int bound = KeyMappingHelper.getBoundKeyOf(mapping).getValue();
 			int key = module.key();
 			Integer last = LAST.get(module.id());
 			if (last == null)
