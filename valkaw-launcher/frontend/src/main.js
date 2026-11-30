@@ -263,6 +263,10 @@ function setInstallProgress(stage, pct) {
 
 EventsOn('install:progress', (stage, pct) => setInstallProgress(stage, pct));
 
+// The launcher is shown again after the game exits (AfterRun = Hide) — treat
+// it as a fresh open and re-check the client jar.
+EventsOn('launcher:shown', runClientUpdateCheck);
+
 // The player name is edited in-game now (main menu account pill), so the
 // launcher only mirrors whatever was saved there.
 function currentUsername() {
@@ -365,6 +369,7 @@ loadConfig().then(async () => {
         $('updateStatus').textContent = 'Auto-updating...';
         $('updateStatus').textContent = await InstallUpdate();
     }
+    runClientUpdateCheck();
 }).catch(err => {
     $('status').textContent = 'Config error: ' + err;
 });
@@ -465,35 +470,34 @@ async function launchGame() {
     }
 }
 
-// Returns true when it is safe to launch: no update offered (or the check
-// failed — a network hiccup must never block Play), or the player picked an
-// action in the modal. Returns false while the update modal is open.
-async function ensureClientUpToDate() {
+// Checks the client jar for an update and, when one is available, shows the
+// update modal. Runs each time the launcher is opened or shown again (startup
+// and after a game exits with AfterRun = Hide), so it is a fresh "open" check
+// rather than a gate on the Play button. A failed check is silently ignored.
+async function runClientUpdateCheck() {
+    // Don't restack the modal if it is already open waiting for a choice.
+    if (!$('clientUpdateModal').classList.contains('hidden')) return;
     let res;
     try {
         res = await CheckClientUpdate();
     } catch (_) {
-        return true;
+        return;
     }
     let data;
-    try { data = JSON.parse(res); } catch (_) { return true; }
-    if (!data || !data.available) return true;
+    try { data = JSON.parse(res); } catch (_) { return; }
+    if (!data || !data.available) return;
     const cur = data.current || '?';
     const latest = data.latest || '?';
     $('clientUpdateText').textContent =
         `Có bản mới ${latest} (đang cài ${cur}). Cài ngay để nhận các bản sửa lỗi mới nhất.`;
     $('clientUpdateModal').classList.remove('hidden');
-    return false;
 }
 
 function closeClientUpdate() {
     $('clientUpdateModal').classList.add('hidden');
 }
 
-$('clientUpdateSkip').addEventListener('click', () => {
-    closeClientUpdate();
-    launchGame();
-});
+$('clientUpdateSkip').addEventListener('click', closeClientUpdate);
 
 $('clientUpdateInstall').addEventListener('click', async () => {
     const btn = $('clientUpdateInstall');
@@ -511,7 +515,6 @@ $('clientUpdateInstall').addEventListener('click', async () => {
     btn.disabled = false;
     btn.textContent = 'Cài ngay';
     refreshInstallStatus();
-    launchGame();
 });
 
 $('playBtn').addEventListener('click', async () => {
@@ -522,7 +525,6 @@ $('playBtn').addEventListener('click', async () => {
         openPrereq(reqs);
         return;
     }
-    if (!(await ensureClientUpToDate())) return;
     launchGame();
 });
 

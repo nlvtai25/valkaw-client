@@ -1521,6 +1521,9 @@ func (a *App) Launch() string {
 		if afterRun == "hide" {
 			wailsruntime.WindowShow(a.ctx)
 			wailsruntime.WindowUnminimise(a.ctx)
+			// The launcher is visible again after the game exits, so it is a
+			// fresh "open" — nudge the frontend to re-check the client jar.
+			wailsruntime.EventsEmit(a.ctx, "launcher:shown")
 		}
 	}()
 	switch afterRun {
