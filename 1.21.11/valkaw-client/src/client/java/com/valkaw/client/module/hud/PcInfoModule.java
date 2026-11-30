@@ -30,6 +30,7 @@ public class PcInfoModule extends HudModule {
 	private static String gpuName;
 	private static final AtomicInteger WIN_BUSY = new AtomicInteger(-1);
 	private static volatile boolean winStarted;
+	private static volatile Process winProc;
 
 	private Layout layout = Layout.VERTICAL;
 	private boolean ramPercent;
@@ -200,6 +201,13 @@ public class PcInfoModule extends HudModule {
 							"if($mx -and $mx.Maximum -ne $null){[Console]::Out.WriteLine([math]::Round($mx.Maximum))}else{[Console]::Out.WriteLine('-1')};",
 							"[Console]::Out.Flush(); Start-Sleep -Seconds 0.5}")
 							.redirectErrorStream(true).start();
+					winProc = p;
+					Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+						Process proc = winProc;
+						if (proc != null) {
+							proc.destroy();
+						}
+					}, "valkaw-pc-info-gpu-cleanup"));
 					try (BufferedReader r = new BufferedReader(
 							new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
 						String line;
@@ -218,6 +226,17 @@ public class PcInfoModule extends HudModule {
 			});
 		}
 		return WIN_BUSY.get();
+	}
+
+	@Override
+	public void onDisable() {
+		Process proc = winProc;
+		if (proc != null) {
+			proc.destroy();
+		}
+		winProc = null;
+		winStarted = false;
+		WIN_BUSY.set(-1);
 	}
 
 	@Override
