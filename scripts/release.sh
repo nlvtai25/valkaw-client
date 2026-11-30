@@ -68,6 +68,47 @@ fi
 # Normalise the tag to include the v prefix once.
 TAG="v${VERSION#v}"
 
+# ------------------------------------------------------- jar list + verify
+
+# The seven jars a client release ships: sodium for all four snapshots and
+# vulkan for the three that have a VulkanMod build.
+jars_for_version() {
+  local v="$1"
+  printf '%s\n' \
+    "valkaw-sodium-1.21.11-$v.jar" \
+    "valkaw-sodium-26.1.2-$v.jar" \
+    "valkaw-sodium-26.2-$v.jar" \
+    "valkaw-sodium-26.3-$v.jar" \
+    "valkaw-vulkan-1.21.11-$v.jar" \
+    "valkaw-vulkan-26.1.2-$v.jar" \
+    "valkaw-vulkan-26.2-$v.jar"
+}
+
+verify_jars() {
+  local v="$1" ok=1
+  while IFS= read -r j; do
+    if [[ ! -f "$ROOT/version/$j" ]]; then
+      echo "error: expected artifact not found: version/$j" >&2
+      ok=0
+    fi
+  done < <(jars_for_version "$v")
+  [[ $ok -eq 1 ]]
+}
+
+release_command() {
+  local v="$1"
+  local -a jarpaths=()
+  while IFS= read -r j; do
+    jarpaths+=("$ROOT/version/$j")
+  done < <(jars_for_version "$v")
+  printf '%s\n' "gh release create \"$TAG\" \\"
+  for p in "${jarpaths[@]}"; do
+    printf '  %s \\\n' "\"$p\""
+  done
+  printf '  --title \"Valkaw Client v%s\" \\\n' "$v"
+  printf '  --notes \"See the release notes on the website. Jars (Fabric): Sodium for 1.21.11 / 26.1.2 / 26.2 / 26.3; VulkanMod for 1.21.11 / 26.1.2 / 26.2.\"\n'
+}
+
 # --------------------------------------------------------------- bump versions
 
 SNAPSHOTS=()
@@ -81,7 +122,15 @@ fi
 
 echo "==> bumping client version to $VERSION in ${#SNAPSHOTS[@]} snapshots"
 if [[ $DRY_RUN -eq 1 ]]; then
-  echo "==> [dry-run] would bump versions, commit, build all snapshots, then create release $TAG"
+  echo "==> [dry-run] verifying the seven jars exist for v$VERSION"
+  if verify_jars "$VERSION"; then
+    echo "==> [dry-run] all seven jars present in version/ — release command would be:"
+    release_command "$VERSION"
+  else
+    echo "==> [dry-run] MISSING jars — this release cannot be created as-is." >&2
+    exit 1
+  fi
+  echo "==> [dry-run] would bump versions, commit, and build all snapshots first."
   exit 0
 fi
 
@@ -104,28 +153,14 @@ echo "==> committed version bump"
 
 # --------------------------------------------------- verify the expected jars
 
-JARS=(
-  "valkaw-sodium-1.21.11-$VERSION.jar"
-  "valkaw-sodium-26.1.2-$VERSION.jar"
-  "valkaw-sodium-26.2-$VERSION.jar"
-  "valkaw-sodium-26.3-$VERSION.jar"
-  "valkaw-vulkan-1.21.11-$VERSION.jar"
-  "valkaw-vulkan-26.1.2-$VERSION.jar"
-  "valkaw-vulkan-26.2-$VERSION.jar"
-)
-for j in "${JARS[@]}"; do
-  if [[ ! -f "$ROOT/version/$j" ]]; then
-    echo "error: expected artifact not found: version/$j" >&2
-    exit 1
-  fi
-done
+if ! verify_jars "$VERSION"; then
+  echo "error: expected artifact(s) missing (see above)" >&2
+  exit 1
+fi
 
 # --------------------------------------------------------- create GitHub release
 
 echo "==> creating GitHub release $TAG"
-gh release create "$TAG" \
-  "${JARS[@]/#/$ROOT/version/}" \
-  --title "Valkaw Client v$VERSION" \
-  --notes "See the release notes on the website. Jars (Fabric): Sodium for 1.21.11 / 26.1.2 / 26.2 / 26.3; VulkanMod for 1.21.11 / 26.1.2 / 26.2."
+eval "$(release_command "$VERSION")"
 
 echo "==> done — v$VERSION released. Remember to sync the website (Website/src/data/content.ts) and assets/downloads/latest.json if the launcher changed."
