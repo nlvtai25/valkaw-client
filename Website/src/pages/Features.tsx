@@ -86,7 +86,7 @@ export default function Features() {
     <>
       <Seo
         title="Modules — Valkaw Client"
-        description="All 40 Valkaw Client features: 16 HUD readouts, 7 performance tools and 15 utility tools plus 2 editors, with what each one changes and its default state."
+        description="All 40 Valkaw Client features: 15 HUD readouts, 7 performance tools and 16 utility tools plus 2 editors, with what each one changes and its default state."
         jsonLd={FEATURES_JSON_LD}
       />
       <main>
@@ -174,7 +174,7 @@ export default function Features() {
             </div>
             <div className="actions" style={{ marginTop: 'var(--space-lg)' }}>
               <Link to="/download" className="btn">
-                Download 1.0.8
+                Download 1.0.9
               </Link>
               <Link to="/" className="btn btn--quiet">
                 Back to the overview

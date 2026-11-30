@@ -290,7 +290,7 @@ export default function Index() {
     <>
       <Seo
         title="Valkaw Client for Minecraft 1.21.11"
-        description="A Fabric client for Minecraft 1.21.11: 16 HUD readouts, seven performance tools, utility tools, and separate Sodium and VulkanMod builds."
+        description="A Fabric client for Minecraft 1.21.11: 15 HUD readouts, seven performance tools, utility tools, and separate Sodium and VulkanMod builds."
         jsonLd={HOME_JSON_LD}
       />
       <main>

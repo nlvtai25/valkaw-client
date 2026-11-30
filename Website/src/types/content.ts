@@ -22,7 +22,7 @@ export interface CategoryMeta {
 }
 
 export interface ChangelogEntry {
-  type: 'added' | 'improved' | 'fixed';
+  type: 'added' | 'improved' | 'fixed' | 'removed';
   text: string;
 }
 
