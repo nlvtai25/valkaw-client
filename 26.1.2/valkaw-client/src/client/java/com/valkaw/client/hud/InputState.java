@@ -26,7 +26,7 @@ public final class InputState {
 		long window = mc.getWindow().handle();
 		boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 		boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
-		if (mc.gui.screen() != null) {
+		if (mc.screen != null) {
 			left = false;
 			right = false;
 		}
@@ -43,7 +43,7 @@ public final class InputState {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.gui.screen() != null) {
+		if (mc.player == null || mc.screen != null) {
 			return;
 		}
 		long now = System.currentTimeMillis();

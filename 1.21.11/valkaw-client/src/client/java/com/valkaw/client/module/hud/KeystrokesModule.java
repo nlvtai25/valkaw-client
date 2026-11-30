@@ -6,7 +6,7 @@ import com.valkaw.client.module.HudModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class KeystrokesModule extends HudModule {
 	public KeystrokesModule() {
@@ -25,7 +25,7 @@ public class KeystrokesModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, Font font) {
+	public void render(GuiGraphics graphics, Font font) {
 		Options options = Minecraft.getInstance().options;
 		int bx = Hud.plateX(x);
 		w = 46;
