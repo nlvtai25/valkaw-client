@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 
 /** Frame-rate mouse sampling shared by CPS and Keystrokes (no mixin needed). */
 public final class InputState {
-	private static final long[] LEFT = new long[8];
-	private static final long[] RIGHT = new long[8];
+	private static final long[] LEFT = new long[64];
+	private static final long[] RIGHT = new long[64];
 	private static int leftIndex;
 	private static int rightIndex;
 	private static boolean leftDown;
