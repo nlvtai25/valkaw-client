@@ -489,7 +489,7 @@ async function runClientUpdateCheck() {
     const cur = data.current || '?';
     const latest = data.latest || '?';
     $('clientUpdateText').textContent =
-        `Có bản mới ${latest} (đang cài ${cur}). Cài ngay để nhận các bản sửa lỗi mới nhất.`;
+        `A new client version ${latest} is available (you have ${cur}). Install now to get the latest fixes.`;
     $('clientUpdateModal').classList.remove('hidden');
 }
 
@@ -502,18 +502,18 @@ $('clientUpdateSkip').addEventListener('click', closeClientUpdate);
 $('clientUpdateInstall').addEventListener('click', async () => {
     const btn = $('clientUpdateInstall');
     btn.disabled = true;
-    btn.textContent = 'Đang cài...';
+    btn.textContent = 'Installing...';
     const profile = document.querySelector('input[name="profile"]:checked').value;
     const res = await InstallClient(profile);
     if (res.startsWith('error')) {
-        $('clientUpdateText').textContent = 'Cài đặt thất bại: ' + res;
+        $('clientUpdateText').textContent = 'Install failed: ' + res;
         btn.disabled = false;
-        btn.textContent = 'Cài ngay';
+        btn.textContent = 'Install now';
         return;
     }
     closeClientUpdate();
     btn.disabled = false;
-    btn.textContent = 'Cài ngay';
+    btn.textContent = 'Install now';
     refreshInstallStatus();
 });
 
