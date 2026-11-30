@@ -150,24 +150,6 @@
       "lastH": 26,
       "fancy": false
     },
-    "combo": {
-      "enabled": false,
-      "key": -1,
-      "style": {
-        "mode": "HEX",
-        "basic": "&b",
-        "color": -8521217,
-        "color2": -5141249,
-        "prefix": "",
-        "useGlobal": false
-      },
-      "x": 60,
-      "y": 4,
-      "anchor": "LEFT",
-      "rightOffset": 4,
-      "lastW": 0,
-      "lastH": 0
-    },
     "speed": {
       "enabled": false,
       "key": -1,

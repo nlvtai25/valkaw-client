@@ -21,7 +21,6 @@
 		"CameraMixin",
 		"ItemInHandRendererMixin",
 		"LightmapMixin",
-		"MultiPlayerGameModeMixin",
 		"LevelRendererMixin",
 		"FogRendererAccessor",
 		"WaterFogEnvironmentMixin",

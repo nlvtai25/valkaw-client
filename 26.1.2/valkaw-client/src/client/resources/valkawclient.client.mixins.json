@@ -21,14 +21,13 @@
 		"CameraMixin",
 		"ItemInHandRendererMixin",
 		"LightmapMixin",
-		"MultiPlayerGameModeMixin",
 		"LevelRendererMixin",
-		"LivingEntityRendererMixin",
-		"LivingEntityRenderStateMixin",
-		"AvatarRendererMixin",
 		"FogRendererAccessor",
 		"WaterFogEnvironmentMixin",
 		"LavaFogEnvironmentMixin",
+		"LivingEntityRendererMixin",
+		"LivingEntityRenderStateMixin",
+		"AvatarRendererMixin",
 		"ScreenTooltipMixin"
 	],
 	"injectors": {

@@ -10,7 +10,6 @@ import com.valkaw.client.gui.ClientSettingsScreen;
 import com.valkaw.client.gui.HudEditorScreen;
 import com.valkaw.client.keybinds.Keybinds;
 import com.valkaw.client.module.hud.ArmorHudModule;
-import com.valkaw.client.module.hud.ComboModule;
 import com.valkaw.client.module.hud.CoordinatesModule;
 import com.valkaw.client.module.hud.CrosshairModule;
 import com.valkaw.client.module.hud.CpsModule;
@@ -108,7 +107,6 @@ public final class ModuleManager {
 		register(new PingModule());
 		register(new ArmorHudModule());
 		register(new PotionHudModule());
-		register(new ComboModule());
 		register(new SpeedModule());
 		register(new PcInfoModule());
 		register(new TimeModule());

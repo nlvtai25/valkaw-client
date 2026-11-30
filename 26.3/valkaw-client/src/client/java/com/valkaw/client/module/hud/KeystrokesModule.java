@@ -28,15 +28,14 @@ public class KeystrokesModule extends HudModule {
 	public void render(GuiGraphicsExtractor graphics, Font font) {
 		Options options = Minecraft.getInstance().options;
 		int bx = Hud.plateX(x);
-		int prefixW = Hud.prefix(graphics, font, x, y, "Keys");
-		w = Math.max(46, prefixW);
+		w = 46;
 		h = 60;
-		Hud.key(graphics, font, bx + 16, y + 13, 14, "W", options.keyUp.isDown());
-		Hud.key(graphics, font, bx, y + 25, 14, "A", options.keyLeft.isDown());
-		Hud.key(graphics, font, bx + 16, y + 25, 14, "S", options.keyDown.isDown());
-		Hud.key(graphics, font, bx + 32, y + 25, 14, "D", options.keyRight.isDown());
-		Hud.key(graphics, font, bx, y + 37, 46, "SPACE", options.keyJump.isDown());
-		Hud.key(graphics, font, bx, y + 49, 22, "LMB", InputState.left());
-		Hud.key(graphics, font, bx + 24, y + 49, 22, "RMB", InputState.right());
+		Hud.key(graphics, font, bx + 16, y + 3, 14, "W", options.keyUp.isDown());
+		Hud.key(graphics, font, bx, y + 15, 14, "A", options.keyLeft.isDown());
+		Hud.key(graphics, font, bx + 16, y + 15, 14, "S", options.keyDown.isDown());
+		Hud.key(graphics, font, bx + 32, y + 15, 14, "D", options.keyRight.isDown());
+		Hud.key(graphics, font, bx, y + 27, 46, "SPACE", options.keyJump.isDown());
+		Hud.key(graphics, font, bx, y + 39, 22, "LMB", InputState.left());
+		Hud.key(graphics, font, bx + 24, y + 39, 22, "RMB", InputState.right());
 	}
 }
