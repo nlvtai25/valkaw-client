@@ -549,6 +549,39 @@ func clientJarTargetVersion(path string) string {
 	return ""
 }
 
+// clientJarModVersion reads the Valkaw client version declared in a jar's
+// fabric.mod.json "version" field. It is "" when the jar cannot be read or
+// does not declare a version.
+func clientJarModVersion(path string) string {
+	zr, err := zip.OpenReader(path)
+	if err != nil {
+		return ""
+	}
+	defer zr.Close()
+	for _, f := range zr.File {
+		if f.Name != "fabric.mod.json" {
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			return ""
+		}
+		data, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil {
+			return ""
+		}
+		var mod struct {
+			Version string `json:"version"`
+		}
+		if json.Unmarshal(data, &mod) != nil {
+			return ""
+		}
+		return strings.TrimSpace(mod.Version)
+	}
+	return ""
+}
+
 // versionEquals reports whether a jar's built-for Minecraft version exactly
 // matches the selected one. A sub-version (26.1.2 vs 26.1) is a distinct build
 // line and is not treated as compatible.

@@ -1,6 +1,6 @@
 import './style.css';
 
-import { GetConfig, SaveConfig, Launch, CheckUpdate, OpenReleases, InstallClient, CheckInstalled, DetectJava, InstallUpdate, InstallOffline, GetVersions, ListGPUs, CheckRequirements, InstallJava, SetGpuPreference, CheckVulkan, GetResourceBrowserContext, SearchModrinth, GetModrinthProject, GetModrinthProjectVersions, GetModrinthVersion, DownloadResource, OpenResourceDir, ScanConflictMods, GetVersionProfiles, ListModpackInstances, CreateInstance, InstallModpack, DeleteInstance, LaunchInstance, OpenInstanceFolder, GetInstance, SaveInstanceSettings, GetMinecraftVersions, GetLoaderVersions, ListInstalledJavaMajors, InstallTemurin, GetInstanceContentContext, DownloadResourceToInstance, ListInstanceContent, DeleteInstanceFile, OpenInstanceCategoryFolder, OpenFolder } from '../wailsjs/go/core/App';
+import { GetConfig, SaveConfig, Launch, CheckUpdate, OpenReleases, InstallClient, CheckInstalled, DetectJava, InstallUpdate, InstallOffline, GetVersions, ListGPUs, CheckRequirements, InstallJava, SetGpuPreference, CheckVulkan, CheckClientUpdate, GetResourceBrowserContext, SearchModrinth, GetModrinthProject, GetModrinthProjectVersions, GetModrinthVersion, DownloadResource, OpenResourceDir, ScanConflictMods, GetVersionProfiles, ListModpackInstances, CreateInstance, InstallModpack, DeleteInstance, LaunchInstance, OpenInstanceFolder, GetInstance, SaveInstanceSettings, GetMinecraftVersions, GetLoaderVersions, ListInstalledJavaMajors, InstallTemurin, GetInstanceContentContext, DownloadResourceToInstance, ListInstanceContent, DeleteInstanceFile, OpenInstanceCategoryFolder, OpenFolder } from '../wailsjs/go/core/App';
 import { EventsOn, BrowserOpenURL } from '../wailsjs/runtime/runtime';
 
 const $ = (id) => document.getElementById(id);
@@ -465,6 +465,55 @@ async function launchGame() {
     }
 }
 
+// Returns true when it is safe to launch: no update offered (or the check
+// failed — a network hiccup must never block Play), or the player picked an
+// action in the modal. Returns false while the update modal is open.
+async function ensureClientUpToDate() {
+    let res;
+    try {
+        res = await CheckClientUpdate();
+    } catch (_) {
+        return true;
+    }
+    let data;
+    try { data = JSON.parse(res); } catch (_) { return true; }
+    if (!data || !data.available) return true;
+    const cur = data.current || '?';
+    const latest = data.latest || '?';
+    $('clientUpdateText').textContent =
+        `Có bản mới ${latest} (đang cài ${cur}). Cài ngay để nhận các bản sửa lỗi mới nhất.`;
+    $('clientUpdateModal').classList.remove('hidden');
+    return false;
+}
+
+function closeClientUpdate() {
+    $('clientUpdateModal').classList.add('hidden');
+}
+
+$('clientUpdateSkip').addEventListener('click', () => {
+    closeClientUpdate();
+    launchGame();
+});
+
+$('clientUpdateInstall').addEventListener('click', async () => {
+    const btn = $('clientUpdateInstall');
+    btn.disabled = true;
+    btn.textContent = 'Đang cài...';
+    const profile = document.querySelector('input[name="profile"]:checked').value;
+    const res = await InstallClient(profile);
+    if (res.startsWith('error')) {
+        $('clientUpdateText').textContent = 'Cài đặt thất bại: ' + res;
+        btn.disabled = false;
+        btn.textContent = 'Cài ngay';
+        return;
+    }
+    closeClientUpdate();
+    btn.disabled = false;
+    btn.textContent = 'Cài ngay';
+    refreshInstallStatus();
+    launchGame();
+});
+
 $('playBtn').addEventListener('click', async () => {
     await syncConfig();
     if (cfg.profile === 'vk' && !(await vulkanReady())) return;
@@ -473,6 +522,7 @@ $('playBtn').addEventListener('click', async () => {
         openPrereq(reqs);
         return;
     }
+    if (!(await ensureClientUpToDate())) return;
     launchGame();
 });
 

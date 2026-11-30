@@ -539,6 +539,27 @@ func (a *App) CheckUpdate() string {
 	return "update available: " + latest + " (current " + a.config.LauncherVersion + ")"
 }
 
+// CheckClientUpdate compares the deployed client jar's version with the newest
+// published client release. It returns a small JSON payload the frontend uses
+// to offer a one-click reinstall before Play. A failure to reach GitHub, or an
+// unreadable jar, is treated as "no update" so a flaky network never blocks
+// launching.
+func (a *App) CheckClientUpdate() string {
+	profile := a.activeProfile()
+	installed := clientJarModVersion(a.gamePath(profile, "mods", "valkawclient.jar"))
+	latest, err := latestClientVersion()
+	available := false
+	if err == nil && latest != "" && installed != "" && newerVersion(latest, installed) {
+		available = true
+	}
+	data, _ := json.Marshal(map[string]any{
+		"available": available,
+		"current":   installed,
+		"latest":    latest,
+	})
+	return string(data)
+}
+
 // InstallUpdate downloads the latest launcher binary and restarts it.
 func (a *App) InstallUpdate() string {
 	names, err := a.fetchDownloadDir()
