@@ -547,8 +547,15 @@ public class ModuleOptionsScreen extends Screen {
 				String key = keyNameAt(entry);
 				int w = Ui.width(font, key) + 20;
 				if (over(mx, my, listX + listW - 40 - w, sy + 6, w, 17)) {
+					// Commit any in-progress text edit for this entry before entering
+					// bind mode, so the typed text is not lost (same as pressing Enter).
+					if (atEditing == ei) {
+						atEntries.get(ei).text = atBuffer;
+						atEditing = -1;
+						applyAt();
+						save();
+					}
 					atBinding = atBinding == ei ? -1 : ei;
-					atEditing = -1;
 					return true;
 				}
 				atEditing = ei;
