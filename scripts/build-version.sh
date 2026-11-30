@@ -44,7 +44,7 @@ fi
 
 # Use the platform's Gradle wrapper: gradlew on POSIX, gradlew.bat on Windows.
 if [[ $IS_WINDOWS -eq 1 ]]; then
-	GRADLEW=(cmd //c gradlew.bat)
+	GRADLEW=(cmd //c ".\\gradlew.bat")
 else
 	GRADLEW=(./gradlew)
 fi
