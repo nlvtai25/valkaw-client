@@ -10,6 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 public class SpeedModule extends HudModule {
 	private double speed;
 	private double lastX;
+	private double lastY;
 	private double lastZ;
 	private boolean sampled;
 	private int cachedScaled = -1;
@@ -35,12 +36,17 @@ public class SpeedModule extends HudModule {
 		}
 		if (!sampled) {
 			lastX = player.getX();
+			lastY = player.getY();
 			lastZ = player.getZ();
 			sampled = true;
 			return;
 		}
-		double delta = Math.hypot(player.getX() - lastX, player.getZ() - lastZ);
+		double delta = Math.sqrt(
+				(player.getX() - lastX) * (player.getX() - lastX)
+				+ (player.getY() - lastY) * (player.getY() - lastY)
+				+ (player.getZ() - lastZ) * (player.getZ() - lastZ));
 		lastX = player.getX();
+		lastY = player.getY();
 		lastZ = player.getZ();
 		speed = speed * 0.75 + delta * 20.0 * 0.25;
 	}
