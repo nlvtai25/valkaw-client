@@ -61,8 +61,8 @@ if [[ -z "$VERSION" ]]; then
   echo "Release cancelled — no version chosen."
   exit 0
 fi
-if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "error: version must look like 1.0.10, got '$VERSION'" >&2
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+  echo "error: version must look like 1.0.10 or 1.0.9.1, got '$VERSION'" >&2
   exit 1
 fi
 # Normalise the tag to include the v prefix once.
