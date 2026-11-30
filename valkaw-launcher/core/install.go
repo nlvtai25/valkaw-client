@@ -1534,7 +1534,7 @@ func (a *App) Launch() string {
 	case "appear":
 		wailsruntime.WindowShow(a.ctx)
 	}
-	return "launched"
+	return "Launched"
 }
 
 // CheckInstalled reports whether the game files are ready.
@@ -1553,13 +1553,13 @@ func (a *App) checkInstalled() error {
 		profile = "gl"
 	}
 	if !fileExists(a.installPath("versions", id, id+".json")) {
-		return errors.New("game not installed")
+		return errors.New("Game not installed")
 	}
 	if !fileExists(a.installPath("versions", versionID, versionID+".jar")) {
-		return errors.New("game not installed")
+		return errors.New("Game not installed")
 	}
 	if !fileExists(a.gamePath(profile, "mods", "valkawclient.jar")) {
-		return errors.New("client mod missing")
+		return errors.New("Client mod missing")
 	}
 	// The deployed client jar must target the selected game version. A jar left
 	// over from another MC version is unusable here. If no build for the selected
@@ -1576,7 +1576,7 @@ func (a *App) checkInstalled() error {
 		return err
 	}
 	if v.AssetIndex.ID == "" || !fileExists(a.installPath("assets", "indexes", v.AssetIndex.ID+".json")) {
-		return errors.New("assets missing")
+		return errors.New("Assets missing")
 	}
 	return nil
 }

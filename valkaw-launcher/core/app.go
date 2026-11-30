@@ -530,11 +530,11 @@ func newerVersion(latest, current string) bool {
 func (a *App) CheckUpdate() string {
 	names, err := a.fetchDownloadDir()
 	if err != nil {
-		return "update check failed: " + err.Error()
+		return "Update check failed: " + err.Error()
 	}
 	latest, _ := latestUpdate(names)
 	if latest == "" || !newerVersion(latest, a.config.LauncherVersion) {
-		return "up to date (" + a.config.LauncherVersion + ")"
+		return "Up to date (" + a.config.LauncherVersion + ")"
 	}
 	return "update available: " + latest + " (current " + a.config.LauncherVersion + ")"
 }
@@ -568,7 +568,7 @@ func (a *App) InstallUpdate() string {
 	}
 	latest, name := latestUpdate(names)
 	if name == "" || !newerVersion(latest, a.config.LauncherVersion) {
-		return "already up to date"
+		return "Already up to date"
 	}
 	assetURL := repoDownloads + name
 	exe, err := os.Executable()
@@ -600,10 +600,10 @@ func (a *App) InstallUpdate() string {
 	cmd := exec.Command(exe)
 	cmd.Dir = filepath.Dir(exe)
 	if err := cmd.Start(); err != nil {
-		return "updated, restart launcher manually (" + latest + ")"
+		return "Updated, restart launcher manually (" + latest + ")"
 	}
 	wailsruntime.Quit(a.ctx)
-	return "updated to " + latest
+	return "Updated to " + latest
 }
 
 // swapWindows hands the file move to a detached script: Windows refuses to
@@ -628,10 +628,10 @@ func (a *App) swapWindows(exe, downloaded string) string {
 	cmd := exec.Command("cmd", "/c", bat)
 	hideWindow(cmd)
 	if err := cmd.Start(); err != nil {
-		return "updated, restart launcher manually"
+		return "Updated, restart launcher manually"
 	}
 	wailsruntime.Quit(a.ctx)
-	return "updated, restarting"
+	return "Updated, restarting"
 }
 
 // OpenReleases opens the releases page in the browser.
