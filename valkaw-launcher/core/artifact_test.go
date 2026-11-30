@@ -61,8 +61,7 @@ func TestNewestArtifactPicksHighestClientVersion(t *testing.T) {
 
 // A jar in VALKAW_VERSION_DIR is copied into the cache under the canonical name.
 func TestInstallLocalClientJar(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTempHome(t)
 	src := t.TempDir()
 	t.Setenv("VALKAW_VERSION_DIR", src)
 
@@ -99,7 +98,7 @@ func TestInstallLocalClientJar(t *testing.T) {
 
 // A build that has never been installed must still show up as selectable.
 func TestAvailableVersionsIncludesSourceBuilds(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTempHome(t)
 	src := t.TempDir()
 	t.Setenv("VALKAW_VERSION_DIR", src)
 
@@ -135,7 +134,7 @@ func TestAvailableVersionsIncludesSourceBuilds(t *testing.T) {
 
 // No build anywhere and the release lookup is dead: the cached jar must survive.
 func TestEnsureClientJarWithoutSource(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTempHome(t)
 	t.Setenv("VALKAW_VERSION_DIR", t.TempDir())
 	oldDL, oldPage := releaseDL, releasesPage
 	releaseDL = "http://127.0.0.1:1/"

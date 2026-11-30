@@ -1,6 +1,9 @@
 package core
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 const lspciSample = `00:02.0 VGA compatible controller [0300]: Intel Corporation Raptor Lake-P [Iris Xe Graphics] [8086:a7a0] (rev 04)
 01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GA107BM / GN20-P0-R-K2 [GeForce RTX 3050 6GB Laptop GPU] [10de:25ac] (rev a1)
@@ -26,6 +29,11 @@ func TestParseLspci(t *testing.T) {
 }
 
 func TestGPUEnv(t *testing.T) {
+	// gpuEnv returns nil on any non-Linux platform (GPU switching is a
+	// Linux-only feature), so the assertions below only hold on Linux.
+	if runtime.GOOS != "linux" {
+		t.Skip("GPU env switching is Linux-only")
+	}
 	if env := gpuEnv(GPU{}, "gl"); env != nil {
 		t.Errorf("system default should set no env, got %v", env)
 	}

@@ -23,7 +23,7 @@ func TestProfilePaths(t *testing.T) {
 }
 
 func TestClientVersions(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTempHome(t)
 	t.Setenv("VALKAW_VERSION_DIR", t.TempDir())
 	dir := filepath.Dir(clientJarPath(defaultMCVersion, "vk"))
 	if err := os.MkdirAll(dir, 0755); err != nil {
@@ -46,7 +46,7 @@ func TestClientVersions(t *testing.T) {
 
 // ensureClientJar must keep the cached build when the release lookup fails.
 func TestEnsureClientJarFallsBackToCache(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTempHome(t)
 	t.Setenv("VALKAW_VERSION_DIR", t.TempDir())
 	oldDL, oldPage := releaseDL, releasesPage
 	releaseDL = "http://127.0.0.1:1/"
@@ -71,7 +71,7 @@ func TestEnsureClientJarFallsBackToCache(t *testing.T) {
 // ensureClientJar must refuse a jar built for a different Minecraft version
 // instead of shipping a mismatched client into the selected version folder.
 func TestEnsureClientJarTargetVersion(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTempHome(t)
 	t.Setenv("VALKAW_VERSION_DIR", t.TempDir())
 	oldDL, oldPage := releaseDL, releasesPage
 	releaseDL = "http://127.0.0.1:1/"
@@ -201,7 +201,7 @@ func TestFullscreenEnabled(t *testing.T) {
 }
 
 func TestInstallModsJij(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTempHome(t)
 	p := clientJarPath("1.21.11", "vk")
 	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
 		t.Fatal(err)
