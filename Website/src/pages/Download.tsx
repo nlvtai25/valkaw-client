@@ -38,8 +38,8 @@ export default function Download() {
   return (
     <>
       <Seo
-        title="Download — Valkaw Client 1.0.9"
-        description="Download Valkaw Client 1.0.9 for Minecraft 1.21.11 / 26.1.2 / 26.2 / 26.3: Sodium and VulkanMod jars, SHA256 hashes, system requirements and the launcher for Linux and Windows."
+        title="Download — Valkaw Client 1.0.9.1"
+        description="Download Valkaw Client 1.0.9.1 for Minecraft 1.21.11 / 26.1.2 / 26.2 / 26.3: Sodium and VulkanMod jars, SHA256 hashes, system requirements and the launcher for Linux and Windows."
         jsonLd={DOWNLOAD_JSON_LD}
       />
       <main>
@@ -50,7 +50,7 @@ export default function Download() {
               <div>
                 <h1 style={{ maxWidth: '12ch' }}>Two jars, one version.</h1>
                 <p className="lead" style={{ marginTop: 'var(--space-lg)' }}>
-                  Sodium for OpenGL, VulkanMod for Vulkan. Both are 1.0.9.
+                  Sodium for OpenGL, VulkanMod for Vulkan. Both are 1.0.9.1.
                 </p>
                 <ul className="fact-list">
                   <li>Never put both jars in the same profile</li>
@@ -182,7 +182,7 @@ export default function Download() {
         <section className="section band" id="changelog">
           <div className="container" data-reveal>
             <div className="head-block">
-              <h2>What changed in 1.0.9</h2>
+              <h2>What changed in 1.0.9.1</h2>
               <p className="lead">Both builds share the module work. Renderer fixes are listed under their own build.</p>
             </div>
 

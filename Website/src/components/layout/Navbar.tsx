@@ -74,7 +74,7 @@ export function Navbar() {
             style={{ marginTop: 'var(--space-md)' }}
             onClick={() => setOpen(false)}
           >
-            Get 1.0.9
+            Get 1.0.9.1
           </Link>
         </div>
       </div>

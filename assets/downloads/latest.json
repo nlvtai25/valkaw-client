@@ -1,6 +1,13 @@
 {
 	"files": [
 		"valkaw-launcher-v1.0.10-linux-amd64",
-		"valkaw-launcher-win-v1.0.10-windows-amd64.exe"
+		"valkaw-launcher-win-v1.0.10-windows-amd64.exe",
+		"valkaw-sodium-1.21.11-1.0.9.1.jar",
+		"valkaw-sodium-26.1.2-1.0.9.1.jar",
+		"valkaw-sodium-26.2-1.0.9.1.jar",
+		"valkaw-sodium-26.3-1.0.9.1.jar",
+		"valkaw-vulkan-1.21.11-1.0.9.1.jar",
+		"valkaw-vulkan-26.1.2-1.0.9.1.jar",
+		"valkaw-vulkan-26.2-1.0.9.1.jar"
 	]
 }
