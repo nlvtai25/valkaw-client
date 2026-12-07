@@ -12,9 +12,6 @@ valkaw-launcher/frontend/package.json.md5
 # local notes and read-only vanilla reference
 AGENTS.md
 HANDOFF.md
-docs/*
-!docs/valkaw_truth_report_en.md
-!docs/valkaw_truth_report_vi.md
 .directory
 MCP-Reborn/
 
