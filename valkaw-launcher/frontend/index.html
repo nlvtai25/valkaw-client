@@ -20,13 +20,18 @@
                 <img src="./src/assets/images/modrinth-logo.svg" class="mode-logo modrinth-logo" alt="Modrinth" />
             </button>
         </div>
+        <button id="cmdPaletteBtn" class="cmd-trigger" type="button" title="Quick search (Ctrl+K)">
+            <span>⌕ Quick search</span>
+            <kbd>Ctrl+K</kbd>
+        </button>
         <nav>
             <button class="nav active" data-page="play"><span class="icon">▶</span><span class="label">Play</span></button>
-            <button class="nav" data-page="resources"><span class="icon">⬇</span><span class="label">Resources</span></button>
+            <button class="nav" data-page="resources"><span class="icon">✦</span><span class="label">Discover</span></button>
             <button class="nav hidden" data-page="instances"><span class="icon">▦</span><span class="label">Instances</span></button>
             <button class="nav" data-page="settings"><span class="icon">⚙</span><span class="label">Settings</span></button>
         </nav>
         <div class="sidebar-foot">
+            <span id="fxPausedBadge" class="fx-pill hidden" title="Background animation paused to save CPU/GPU">FX paused</span>
             <button id="updateBtn" class="btn ghost small">Check updates</button>
             <p id="updateStatus" class="muted small"></p>
         </div>
@@ -41,9 +46,44 @@
                     <h2 id="welcome">Welcome back</h2>
                     <p id="heroMeta" class="muted small"></p>
                 </div>
-                <div class="greet-profile" id="greetProfile">Sodium</div>
+                <div class="greet-right">
+                    <div class="greet-profile" id="greetProfile">Sodium</div>
+                    <button id="accountSwitcherBtn" class="account-pill" type="button" title="Switch offline account">
+                        <span class="account-avatar" id="accountAvatar">P</span>
+                        <span id="accountLabel">Player</span>
+                        <span class="chev">▾</span>
+                    </button>
+                    <div id="accountPopover" class="account-popover hidden" role="menu">
+                        <div class="account-pop-head">OFFLINE ACCOUNTS</div>
+                        <div id="accountList" class="account-list"></div>
+                        <div class="account-add">
+                            <input id="accountInput" type="text" maxlength="32" placeholder="Add username…" autocomplete="off" spellcheck="false" />
+                            <button id="accountAddBtn" class="btn primary small" type="button">Use</button>
+                        </div>
+                    </div>
+                </div>
             </header>
+            <section id="quickResumeWrap" class="quick-resume hidden" aria-label="Jump back in">
+                <div class="qr-head">JUMP BACK IN</div>
+                <div id="quickResumeStrip" class="qr-strip"></div>
+            </section>
             <div class="dock">
+                <div id="consoleDrawer" class="console-drawer hidden" aria-label="Live game console">
+                    <div class="console-head">
+                        <div class="console-title">
+                            <span class="console-dot" id="consoleDot"></span>
+                            <strong>Live Console</strong>
+                            <span id="consoleMeta" class="muted small">Idle</span>
+                        </div>
+                        <div class="console-actions">
+                            <button id="consoleCopyBtn" class="btn ghost small" type="button">Copy log</button>
+                            <button id="consoleFolderBtn" class="btn ghost small" type="button">Open folder</button>
+                            <button id="consoleClearBtn" class="btn ghost small" type="button">Clear</button>
+                            <button id="consoleCloseBtn" class="btn ghost small" type="button">✕</button>
+                        </div>
+                    </div>
+                    <pre id="consoleOutput" class="console-output"></pre>
+                </div>
                 <div class="dock-body">
                     <!-- One selector row: the two render profiles plus the
                          Minecraft version pill, all matching in height/style. -->
@@ -80,6 +120,11 @@
                         <div class="action-row">
                             <button id="installBtn" class="play-btn install-only hidden">▶ Install</button>
                             <button id="playBtn" class="play-btn">▶ Play</button>
+                            <div id="runningBar" class="running-bar hidden">
+                                <span class="run-pill"><span class="run-dot"></span><span id="runTimer">Running • 00m 00s</span></span>
+                                <button id="stopGameBtn" class="btn danger small" type="button">■ Stop</button>
+                            </div>
+                            <button id="consoleToggleBtn" class="icon-btn console-toggle" type="button" title="Toggle live console" aria-label="Toggle live console">&gt;_</button>
                             <button id="offlineBtn" class="icon-btn" title="Install from an offline jar" aria-label="Install from an offline jar">☰</button>
                         </div>
                         <p id="installStage" class="muted small"></p>
@@ -96,9 +141,23 @@
         </section>
 
         <section id="page-settings" class="page hidden">
-            <div class="sheet">
-                <div class="settings-grid">
-                    <div class="card">
+            <div class="sheet settings-sheet">
+                <div class="settings-top">
+                    <div>
+                        <p class="eyebrow">// SETTINGS</p>
+                        <h3>Launcher &amp; Runtime</h3>
+                    </div>
+                    <span id="autoSaveBadge" class="autosave-badge">✓ Auto-saved</span>
+                </div>
+                <div class="settings-subtabs" role="tablist" aria-label="Settings sections">
+                    <button class="stab active" data-stab="general" type="button">General</button>
+                    <button class="stab" data-stab="java" type="button">Java &amp; RAM</button>
+                    <button class="stab" data-stab="graphics" type="button">Graphics</button>
+                    <button class="stab" data-stab="window" type="button">Window</button>
+                    <button class="stab" data-stab="updates" type="button">Updates</button>
+                </div>
+                <div class="settings-grid settings-tabbed">
+                    <div class="card stab-pane" data-stab-pane="graphics">
                         <h3>Graphics</h3>
                         <div id="gpuList" class="gpu-list"></div>
                         <div id="gpuWin" class="hidden">
@@ -112,19 +171,53 @@
                         </div>
                         <p id="gpuStatus" class="muted small"></p>
                     </div>
-                    <div class="card">
-                        <h3>Java</h3>
-                        <label>Java path</label>
-                        <input id="javaPath" type="text" />
-                        <button id="detectJavaBtn" class="btn ghost small">Detect Java</button>
-                        <p id="javaStatus" class="muted small"></p>
-                        <label>Memory (MB)</label>
-                        <input id="memoryMB" type="number" />
+                    <div class="card stab-pane stab-wide" data-stab-pane="java">
+                        <h3>Java &amp; Memory</h3>
+                        <div class="ram-panel">
+                            <div class="ram-head">
+                                <label for="memorySlider">Allocated Memory</label>
+                                <span id="ramValueLabel" class="ram-readout">4.0 GB / 16 GB</span>
+                            </div>
+                            <div class="ram-track-wrap">
+                                <div id="ramRecZone" class="ram-rec-zone" title="Recommended: 4–8 GB"></div>
+                                <input id="memorySlider" type="range" min="1024" max="16384" step="256" value="4096" />
+                            </div>
+                            <div class="ram-foot">
+                                <span class="ram-rec-hint">Green zone: recommended 4–8 GB</span>
+                                <span id="ramGcSummary" class="muted small">G1GC tuned automatically</span>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div>
+                                <label>Memory (MB)</label>
+                                <input id="memoryMB" type="number" min="1024" step="256" />
+                            </div>
+                            <div>
+                                <label>Java path</label>
+                                <input id="javaPath" type="text" />
+                            </div>
+                        </div>
+                        <div class="hub-actions" style="margin-top:10px">
+                            <button id="detectJavaBtn" class="btn ghost small">Detect Java</button>
+                            <span id="javaStatus" class="muted small"></span>
+                        </div>
+                        <div class="java-mgr-wrap">
+                            <div class="java-mgr-head">
+                                <span>Java Runtime Manager</span>
+                                <button id="refreshJavaBtn" class="btn ghost small" type="button">Refresh</button>
+                            </div>
+                            <table class="java-table" id="javaManagerTable">
+                                <thead>
+                                    <tr><th>Version</th><th>Minecraft</th><th>Status</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="4" class="muted small">Loading runtimes…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="card">
-                        <h3>Game</h3>
-                        <label>Game directory</label>
-                        <input id="gameDir" type="text" />
+                    <div class="card stab-pane" data-stab-pane="window">
+                        <h3>Window</h3>
                         <label>Window preset</label>
                         <select id="windowPreset">
                             <option value="1280x720">1280 × 720 (HD)</option>
@@ -138,14 +231,19 @@
                             <div><label>Height</label><input id="windowHeight" type="number" min="240" max="4320" /></div>
                         </div>
                     </div>
-                    <div class="card">
+                    <div class="card stab-pane" data-stab-pane="updates">
                         <h3>Updates</h3>
-                        <label class="checkbox"><input id="autoUpdate" type="checkbox"> Auto-update</label>
-                        <button id="openReleases" class="btn ghost">Open releases</button>
+                        <label class="checkbox"><input id="autoUpdate" type="checkbox"> Auto-update launcher</label>
+                        <p class="muted small">Checks GitHub releases when the launcher opens.</p>
+                        <div style="margin-top:12px">
+                            <button id="openReleases" class="btn ghost">Open releases</button>
+                        </div>
                     </div>
-                    <div class="card">
-                        <h3>Launcher</h3>
-                        <label>After run</label>
+                    <div class="card stab-pane" data-stab-pane="general">
+                        <h3>General</h3>
+                        <label>Game directory</label>
+                        <input id="gameDir" type="text" />
+                        <label>After game launches</label>
                         <div class="segmented">
                             <label class="seg"><input type="radio" name="afterRun" value="hide" hidden><span>Hide</span></label>
                             <label class="seg"><input type="radio" name="afterRun" value="close" hidden><span>Close</span></label>
@@ -167,10 +265,21 @@
                         <p class="eyebrow">// MODRINTH MODE</p>
                         <h3>Instances</h3>
                     </div>
-                    <button id="newInstanceBtn" class="btn primary">+ New Instance</button>
+                    <div class="hub-actions">
+                        <input id="instFilter" class="inst-filter-input" type="text" placeholder="Filter instances…" autocomplete="off" spellcheck="false" />
+                        <div class="view-toggle" role="group" aria-label="View layout">
+                            <button id="instViewGrid" class="btn ghost small active" type="button" title="Grid view">▦ Grid</button>
+                            <button id="instViewList" class="btn ghost small" type="button" title="List view">☰ List</button>
+                        </div>
+                        <button id="newInstanceBtn" class="btn primary">+ New Instance</button>
+                    </div>
+                </div>
+                <div id="mrpackDropzone" class="mrpack-dropzone" role="button" tabindex="0">
+                    <strong>Import .mrpack modpack</strong>
+                    <span class="muted small">Drag &amp; drop a Modrinth .mrpack file here, or click to browse</span>
                 </div>
                 <p class="muted small">Instances are fully separate from the Valkaw client. Each one has its own mods, saves and settings.</p>
-                <div id="instanceList" class="instance-list"></div>
+                <div id="instanceList" class="instance-list inst-grid-view"></div>
                 <p id="instanceListStatus" class="muted small"></p>
                 <div class="progress"><div id="instanceProgressBar"></div></div>
                 <p id="instanceProgressStage" class="muted small"></p>
@@ -276,26 +385,39 @@
         </section>
 
         <section id="page-resources" class="page hidden">
-            <div class="sheet">
-                <div class="card resource-hub">
-                    <h3>Resources</h3>
-                    <div class="hub-row">
-                        <div class="hub-text">
-                            <strong>Modrinth</strong>
-                            <p class="muted small">Browse and download mods and resource packs.</p>
-                        </div>
-                        <button id="openResourceBrowser" class="btn primary">Browse Modrinth</button>
+            <div class="sheet discover-sheet">
+                <div class="discover-head">
+                    <div>
+                        <p class="eyebrow">// DISCOVER &amp; MODS</p>
+                        <h3>Discover Content</h3>
+                        <p id="discoverContext" class="muted small">Browse Modrinth and manage installed mods for the active profile.</p>
                     </div>
-                    <div class="hub-row">
-                        <div class="hub-text">
-                            <strong>Mods folder</strong>
-                            <p class="muted small">Add mods you downloaded elsewhere to the selected profile.</p>
-                        </div>
-                        <div class="hub-actions">
-                            <button id="openModsFolder" class="btn ghost">Open folder</button>
-                            <button id="checkModConflicts" class="btn ghost">Check conflicts</button>
-                        </div>
+                    <div class="hub-actions">
+                        <button id="openResourceBrowser" class="btn ghost small">Full browser</button>
+                        <button id="openModsFolder" class="btn ghost small">Open folder</button>
+                        <button id="checkModConflicts" class="btn ghost small">Check conflicts</button>
                     </div>
+                </div>
+                <div class="discover-tabs" role="tablist">
+                    <button class="dtab active" data-dtab="mod" type="button">Mods</button>
+                    <button class="dtab" data-dtab="resourcepack" type="button">Resource Packs</button>
+                    <button class="dtab" data-dtab="installed" type="button">Installed Mods <span id="installedCountBadge" class="badge-count">0</span></button>
+                </div>
+                <div id="discoverBrowsePane">
+                    <div class="discover-search">
+                        <input id="discoverQuery" type="text" placeholder="Search Modrinth mods &amp; packs…" autocomplete="off" spellcheck="false" />
+                        <button id="discoverSearchBtn" class="btn primary small" type="button">Search</button>
+                    </div>
+                    <div id="discoverGrid" class="discover-grid"></div>
+                    <p id="discoverStatus" class="muted small"></p>
+                </div>
+                <div id="discoverInstalledPane" class="hidden">
+                    <div class="installed-toolbar">
+                        <input id="installedFilter" type="text" placeholder="Filter installed mods…" autocomplete="off" spellcheck="false" />
+                        <button id="refreshInstalledBtn" class="btn ghost small" type="button">Refresh</button>
+                    </div>
+                    <div id="installedModsList" class="installed-mods-list"></div>
+                    <p id="installedModsStatus" class="muted small"></p>
                 </div>
             </div>
         </section>
@@ -646,6 +768,22 @@
             <span class="saturn-star" style="width:2px;height:2px;left:8%;top:56%"></span>
         </div>
     </div>
+    <div id="commandPaletteModal" class="modal cmd-modal hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="cmd-card">
+            <div class="cmd-input-row">
+                <span class="cmd-icon">⌕</span>
+                <input id="cmdPaletteInput" type="text" placeholder="Type a command, page, profile, or instance…" autocomplete="off" spellcheck="false" />
+                <kbd>ESC</kbd>
+            </div>
+            <div id="cmdPaletteList" class="cmd-list"></div>
+            <div class="cmd-foot">
+                <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+                <span><kbd>↵</kbd> run</span>
+                <span><kbd>Ctrl+K</kbd> toggle</span>
+            </div>
+        </div>
+    </div>
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

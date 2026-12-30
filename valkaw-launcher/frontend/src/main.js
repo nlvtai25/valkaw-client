@@ -1,4 +1,5 @@
 import './style.css';
+import { initUX } from './ux.js';
 
 import { GetConfig, SaveConfig, Launch, CheckUpdate, OpenReleases, InstallClient, CheckInstalled, DetectJava, InstallUpdate, InstallOffline, GetVersions, ListGPUs, CheckRequirements, InstallJava, SetGpuPreference, CheckVulkan, CheckClientUpdate, GetResourceBrowserContext, SearchModrinth, GetModrinthProject, GetModrinthProjectVersions, GetModrinthVersion, DownloadResource, OpenResourceDir, ScanConflictMods, GetVersionProfiles, ListModpackInstances, CreateInstance, InstallModpack, DeleteInstance, LaunchInstance, OpenInstanceFolder, GetInstance, SaveInstanceSettings, GetMinecraftVersions, GetLoaderVersions, ListInstalledJavaMajors, InstallTemurin, GetInstanceContentContext, DownloadResourceToInstance, ListInstanceContent, DeleteInstanceFile, OpenInstanceCategoryFolder, OpenFolder } from '../wailsjs/go/core/App';
 import { EventsOn, BrowserOpenURL } from '../wailsjs/runtime/runtime';
@@ -1076,15 +1077,17 @@ const saturnSize = { w: 720, h: 388 };
     const els = MOONS.map(m => ({ m, el: document.getElementById(m.id) })).filter(o => o.el);
     if (!els.length) return;
     function frame(now) {
-        const sx = saturnSize.w / 100;
-        const sy = saturnSize.h / 100;
-        for (const { m, el } of els) {
-            const a = ((now % m.durMs) / m.durMs) * Math.PI * 2 + m.phase;
-            const sin = Math.sin(a);
-            const x = (50 + m.rx * Math.cos(a)) * sx;
-            const y = (RING_Y + m.ry * sin) * sy;
-            el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-            el.style.zIndex = sin > 0 ? '5' : '0';
+        if (!document.body.classList.contains('fx-paused')) {
+            const sx = saturnSize.w / 100;
+            const sy = saturnSize.h / 100;
+            for (const { m, el } of els) {
+                const a = ((now % m.durMs) / m.durMs) * Math.PI * 2 + m.phase;
+                const sin = Math.sin(a);
+                const x = (50 + m.rx * Math.cos(a)) * sx;
+                const y = (RING_Y + m.ry * sin) * sy;
+                el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+                el.style.zIndex = sin > 0 ? '5' : '0';
+            }
         }
         requestAnimationFrame(frame);
     }
@@ -1136,13 +1139,15 @@ const saturnSize = { w: 720, h: 388 };
         host.appendChild(c);
     }
     function frame(now) {
-        const list = host.children;
-        for (let i = 0; i < list.length; i++) {
-            const p = particles[i];
-            const el = list[i];
-            const a = p.phase + p.omega * (now / 1000);
-            el.setAttribute('cx', String(CX + p.r * Math.cos(a)));
-            el.setAttribute('cy', String(CY + p.r * FLAT * Math.sin(a)));
+        if (!document.body.classList.contains('fx-paused')) {
+            const list = host.children;
+            for (let i = 0; i < list.length; i++) {
+                const p = particles[i];
+                const el = list[i];
+                const a = p.phase + p.omega * (now / 1000);
+                el.setAttribute('cx', String(CX + p.r * Math.cos(a)));
+                el.setAttribute('cy', String(CY + p.r * FLAT * Math.sin(a)));
+            }
         }
         requestAnimationFrame(frame);
     }
@@ -1913,3 +1918,12 @@ $('crashCopy').addEventListener('click', async () => {
     setTimeout(() => { b.textContent = old; }, 1200);
 });
 $('crashOpenFolder').addEventListener('click', () => { if (crashDir) OpenFolder(crashDir); });
+
+initUX({
+    getCfg: () => cfg,
+    setCfg: (next) => { cfg = next; },
+    showPage,
+    applyMode,
+    refreshInstances,
+    launchGame,
+});

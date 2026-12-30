@@ -15,6 +15,7 @@ export namespace core {
 	    afterRun: string;
 	    platform: string;
 	    gpuPref: number;
+	    savedAccounts?: Array<string>;
 	
 	    static createFrom(source: any = {}) {
 	        return new Config(source);
@@ -36,6 +37,83 @@ export namespace core {
 	        this.afterRun = source["afterRun"];
 	        this.platform = source["platform"];
 	        this.gpuPref = source["gpuPref"];
+	        this.savedAccounts = source["savedAccounts"];
+	    }
+	}
+	export class GameState {
+	    running: boolean;
+	    pid: number;
+	    started: number;
+	    profile: string;
+	    version: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new GameState(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.running = source["running"];
+	        this.pid = source["pid"];
+	        this.started = source["started"];
+	        this.profile = source["profile"];
+	        this.version = source["version"];
+	    }
+	}
+	export class JavaRuntimeInfo {
+	    major: number;
+	    mcRange: string;
+	    status: string;
+	    path: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new JavaRuntimeInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.major = source["major"];
+	        this.mcRange = source["mcRange"];
+	        this.status = source["status"];
+	        this.path = source["path"];
+	    }
+	}
+	export class ProfileMod {
+	    name: string;
+	    filename: string;
+	    enabled: boolean;
+	    conflict: boolean;
+	    sizeKB: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProfileMod(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.filename = source["filename"];
+	        this.enabled = source["enabled"];
+	        this.conflict = source["conflict"];
+	        this.sizeKB = source["sizeKB"];
+	    }
+	}
+	export class QuickResumeItem {
+	    kind: string;
+	    name: string;
+	    target: string;
+	    meta: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new QuickResumeItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.name = source["name"];
+	        this.target = source["target"];
+	        this.meta = source["meta"];
 	    }
 	}
 	export class GPU {

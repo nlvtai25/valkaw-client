@@ -91,3 +91,33 @@ export function ScanConflictMods():Promise<string>;
 export function SearchModrinth(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:number,arg7:number,arg8:string,arg9:boolean):Promise<string>;
 
 export function SetGpuPreference(arg1:number):Promise<string>;
+
+export function CloneInstance(arg1:string,arg2:string):Promise<core.Instance>;
+
+export function GetGameLogs():Promise<Array<string>>;
+
+export function GetGameState():Promise<core.GameState>;
+
+export function GetQuickResume():Promise<Array<core.QuickResumeItem>>;
+
+export function GetSystemMemoryMB():Promise<number>;
+
+export function ImportMrpackDialog():Promise<string>;
+
+export function ImportMrpackPath(arg1:string):Promise<string>;
+
+export function LaunchQuickPlay(arg1:string,arg2:string):Promise<string>;
+
+export function ListJavaRuntimes():Promise<Array<core.JavaRuntimeInfo>>;
+
+export function ListProfileMods():Promise<Array<core.ProfileMod>>;
+
+export function OpenLogFolder():Promise<void>;
+
+export function StopGame():Promise<void>;
+
+export function SwitchAccount(arg1:string):Promise<core.Config>;
+
+export function TestJavaMajor(arg1:number):Promise<string>;
+
+export function ToggleProfileMod(arg1:string):Promise<boolean>;

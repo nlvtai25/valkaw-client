@@ -181,3 +181,63 @@ export function SearchModrinth(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, a
 export function SetGpuPreference(arg1) {
   return window['go']['core']['App']['SetGpuPreference'](arg1);
 }
+
+export function CloneInstance(arg1, arg2) {
+  return window['go']['core']['App']['CloneInstance'](arg1, arg2);
+}
+
+export function GetGameLogs() {
+  return window['go']['core']['App']['GetGameLogs']();
+}
+
+export function GetGameState() {
+  return window['go']['core']['App']['GetGameState']();
+}
+
+export function GetQuickResume() {
+  return window['go']['core']['App']['GetQuickResume']();
+}
+
+export function GetSystemMemoryMB() {
+  return window['go']['core']['App']['GetSystemMemoryMB']();
+}
+
+export function ImportMrpackDialog() {
+  return window['go']['core']['App']['ImportMrpackDialog']();
+}
+
+export function ImportMrpackPath(arg1) {
+  return window['go']['core']['App']['ImportMrpackPath'](arg1);
+}
+
+export function LaunchQuickPlay(arg1, arg2) {
+  return window['go']['core']['App']['LaunchQuickPlay'](arg1, arg2);
+}
+
+export function ListJavaRuntimes() {
+  return window['go']['core']['App']['ListJavaRuntimes']();
+}
+
+export function ListProfileMods() {
+  return window['go']['core']['App']['ListProfileMods']();
+}
+
+export function OpenLogFolder() {
+  return window['go']['core']['App']['OpenLogFolder']();
+}
+
+export function StopGame() {
+  return window['go']['core']['App']['StopGame']();
+}
+
+export function SwitchAccount(arg1) {
+  return window['go']['core']['App']['SwitchAccount'](arg1);
+}
+
+export function TestJavaMajor(arg1) {
+  return window['go']['core']['App']['TestJavaMajor'](arg1);
+}
+
+export function ToggleProfileMod(arg1) {
+  return window['go']['core']['App']['ToggleProfileMod'](arg1);
+}

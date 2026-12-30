@@ -1400,6 +1400,10 @@ func fullscreenEnabled(gameDir string) bool {
 }
 
 func (a *App) Launch() string {
+	return a.launchWithQuickPlay("", "")
+}
+
+func (a *App) launchWithQuickPlay(quickKind, quickTarget string) string {
 	java, err := a.resolveJavaForVersion(a.gameVersion())
 	if err != nil {
 		return "error: " + err.Error()
@@ -1514,6 +1518,11 @@ func (a *App) Launch() string {
 	if fullscreenEnabled(gameDir) {
 		gameArgs = append(gameArgs, "--fullscreen")
 	}
+	if quickKind == "singleplayer" && strings.TrimSpace(quickTarget) != "" {
+		gameArgs = append(gameArgs, "--quickPlaySingleplayer", strings.TrimSpace(quickTarget))
+	} else if quickKind == "multiplayer" && strings.TrimSpace(quickTarget) != "" {
+		gameArgs = append(gameArgs, "--quickPlayMultiplayer", strings.TrimSpace(quickTarget))
+	}
 	jvmArgs = append(jvmArgs, gameArgs...)
 
 	cmd := exec.Command(runJava, jvmArgs...)
@@ -1530,9 +1539,11 @@ func (a *App) Launch() string {
 	if err := cmd.Start(); err != nil {
 		return "error: " + err.Error()
 	}
+	a.trackGameStart(cmd, gameDir, profile, versionID)
 	afterRun := a.config.AfterRun
 	go func() {
 		err := cmd.Wait()
+		a.trackGameStop()
 		a.handleGameExit(err, gameDir)
 		// A hidden launcher has no way back on its own: bring it back as soon
 		// as the game exits, otherwise the player is left with nothing.

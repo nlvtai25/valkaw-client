@@ -7,7 +7,35 @@ import (
 	"os/exec"
 	"strings"
 	"syscall"
+	"unsafe"
 )
+
+type memoryStatusEx struct {
+	dwLength                uint32
+	dwMemoryLoad            uint32
+	ullTotalPhys            uint64
+	ullAvailPhys            uint64
+	ullTotalPageFile        uint64
+	ullAvailPageFile        uint64
+	ullTotalVirtual         uint64
+	ullAvailVirtual         uint64
+	ullAvailExtendedVirtual uint64
+}
+
+var (
+	kernel32                 = syscall.NewLazyDLL("kernel32.dll")
+	procGlobalMemoryStatusEx = kernel32.NewProc("GlobalMemoryStatusEx")
+)
+
+// systemMemoryMB returns total physical RAM in MiB, falling back to 8192.
+func systemMemoryMB() int {
+	var ms memoryStatusEx
+	ms.dwLength = uint32(unsafe.Sizeof(ms))
+	if r, _, _ := procGlobalMemoryStatusEx.Call(uintptr(unsafe.Pointer(&ms))); r != 0 && ms.ullTotalPhys > 0 {
+		return int(ms.ullTotalPhys / (1024 * 1024))
+	}
+	return 8192
+}
 
 const gpuPrefKey = `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`
 

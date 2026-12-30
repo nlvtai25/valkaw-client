@@ -57,8 +57,9 @@ type Config struct {
 	WindowHeight    int    `json:"windowHeight"`
 	AutoUpdate      bool   `json:"autoUpdate"`
 	AfterRun        string `json:"afterRun"` // "hide" | "close" | "appear"
-	Platform        string `json:"platform"` // filled at startup: windows | linux | darwin
-	GpuPref         int    `json:"gpuPref"`  // windows only: 0 auto, 1 power saving, 2 high performance
+	Platform        string   `json:"platform"` // filled at startup: windows | linux | darwin
+	GpuPref         int      `json:"gpuPref"`  // windows only: 0 auto, 1 power saving, 2 high performance
+	SavedAccounts   []string `json:"savedAccounts,omitempty"`
 }
 
 type App struct {
@@ -72,6 +73,15 @@ type App struct {
 	cachedJavaPath   string
 	cachedJavaMajor  int
 	desktopInstalled bool // desktop shortcut written this session
+	gameMu           sync.Mutex
+	gameCmd          *exec.Cmd
+	gamePID          int
+	gameStarted      time.Time
+	gameProfile      string
+	gameVer          string
+	gameDir          string
+	gameLogs         []string
+	logStop          chan struct{}
 }
 
 func NewApp(version string) *App {
@@ -309,6 +319,9 @@ func (a *App) SaveConfig(c Config) string {
 		c.GPU = "" // selected GPU is gone: back to system default
 	}
 	c.WindowWidth, c.WindowHeight = windowSize(c.WindowWidth, c.WindowHeight)
+	if len(c.SavedAccounts) == 0 && len(a.config.SavedAccounts) > 0 {
+		c.SavedAccounts = a.config.SavedAccounts
+	}
 	a.config = c
 	if err := a.saveConfig(); err != nil {
 		return "error: " + err.Error()
