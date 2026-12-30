@@ -200,6 +200,9 @@ func (a *App) CreateInstance(name, mcVersion, loader, loaderVersion string) (Ins
 
 // LaunchInstance boots an instance.
 func (a *App) LaunchInstance(id string) string {
+	if a.isGameRunning() {
+		return "error: game is already running"
+	}
 	in, err := a.findInstance(id)
 	if err != nil {
 		return "error: " + err.Error()
@@ -305,12 +308,14 @@ func (a *App) LaunchInstance(id string) string {
 	if err := cmd.Start(); err != nil {
 		return "error: " + err.Error()
 	}
+	a.trackGameStart(cmd, gameDir, in.ID, in.MCVersion)
 	afterRun := a.config.AfterRun
 	if in.AfterRun != "" {
 		afterRun = in.AfterRun
 	}
 	go func() {
 		err := cmd.Wait()
+		a.trackGameStop()
 		a.handleGameExit(err, gameDir)
 		if afterRun == "hide" {
 			wailsruntime.WindowShow(a.ctx)

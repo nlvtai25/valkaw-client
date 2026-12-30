@@ -317,14 +317,17 @@ export function initUX(ctx) {
     });
     EventsOn('game:log', (line) => appendConsoleLine(String(line)));
 
-    // Toast feedback for resource downloads.
+    // Toast feedback for resource downloads (only when the modal browser is open
+    // so inline Discover installs don't emit duplicate toasts).
     let lastResourceToastPct = -1;
     EventsOn('resource:progress', (file, downloaded, total) => {
         if (!total || total <= 0) return;
         const pct = Math.round((downloaded / total) * 100);
         if (pct === 100 && lastResourceToastPct !== 100) {
             lastResourceToastPct = 100;
-            showToast('Download complete', file || 'Resource installed', 'ok', 3000);
+            if (!el('resourceModal')?.classList.contains('hidden')) {
+                showToast('Download complete', file || 'Resource installed', 'ok', 3000);
+            }
         } else if (pct < 100) {
             lastResourceToastPct = pct;
         }
@@ -347,6 +350,7 @@ export function initUX(ctx) {
     stabs.forEach((b) => b.addEventListener('click', () => setSettingsTab(b.dataset.stab)));
     setSettingsTab('general');
 
+    let configLoaded = false;
     const autoSaveBadge = el('autoSaveBadge');
     let autoSaveTimer = null;
     function markSaving() {
@@ -360,6 +364,7 @@ export function initUX(ctx) {
         autoSaveBadge.textContent = ok ? '✓ Auto-saved' : '⚠ Save failed';
     }
     function scheduleAutoSave() {
+        if (!configLoaded) return;
         markSaving();
         clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(async () => {
@@ -420,11 +425,9 @@ export function initUX(ctx) {
             ramRecZone.style.width = `${Math.max(4, rightPct - leftPct)}%`;
         }
         if (ramGcSummary) {
-            const gcNote = cur >= 12288
-                ? 'G1GC: 32m regions • high-heap preset'
-                : cur >= 6144
-                    ? 'G1GC: 16m regions • balanced preset'
-                    : 'G1GC: 8m regions • lightweight preset';
+            const gcNote = cur <= 4096
+                ? 'G1GC • 4M regions • fast startup'
+                : 'G1GC • 8M regions • AlwaysPreTouch';
             ramGcSummary.textContent = gcNote;
         }
     }
@@ -895,10 +898,15 @@ export function initUX(ctx) {
     /* ==================================================================
        9. Initial Hydration
        ================================================================== */
-    setTimeout(async () => {
+    function onConfigLoaded() {
+        configLoaded = true;
         syncAccountUI();
+        syncRamSliderUI();
         refreshQuickResume();
         refreshInstalledMods(true);
+    }
+
+    (async () => {
         try {
             const mem = await GetSystemMemoryMB();
             if (mem && mem > 0) sysMemMB = mem;
@@ -910,5 +918,7 @@ export function initUX(ctx) {
             const logs = await GetGameLogs();
             if (Array.isArray(logs)) logs.forEach(appendConsoleLine);
         } catch (_) {}
-    }, 250);
+    })();
+
+    return { onConfigLoaded, refreshInstalledMods };
 }

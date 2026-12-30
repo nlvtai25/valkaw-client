@@ -116,14 +116,24 @@ func (a *App) LaunchQuickPlay(kind, target string) string {
 	return a.launchWithQuickPlay(kind, target)
 }
 
+func (a *App) isGameRunning() bool {
+	a.gameMu.Lock()
+	defer a.gameMu.Unlock()
+	return a.gameCmd != nil
+}
+
 func (a *App) trackGameStart(cmd *exec.Cmd, gameDir, profile, version string) {
 	stop := make(chan struct{})
+	pid := 0
+	if cmd.Process != nil {
+		pid = cmd.Process.Pid
+	}
 	a.gameMu.Lock()
 	if a.logStop != nil {
 		close(a.logStop)
 	}
 	a.gameCmd = cmd
-	a.gamePID = cmd.Process.Pid
+	a.gamePID = pid
 	a.gameStarted = time.Now()
 	a.gameProfile = profile
 	a.gameVer = version
@@ -356,17 +366,21 @@ func (a *App) ListJavaRuntimes() []JavaRuntimeInfo {
 	}
 
 	out := make([]JavaRuntimeInfo, 0, len(slots))
-	for _, s := range slots {
+	activeIdx := -1
+	fallbackIdx := -1
+	for i, s := range slots {
 		path := findTemurin(s.major)
 		if path == "" && detectedMajor == s.major && detectedPath != "" {
 			path = detectedPath
 		}
 		status := "Not installed"
 		if path != "" {
-			if s.major == required || (required <= 21 && s.major == detectedMajor && path == detectedPath) {
-				status = "Active"
-			} else {
-				status = "Installed"
+			status = "Installed"
+			if s.major == required && activeIdx == -1 {
+				activeIdx = i
+			}
+			if s.major == detectedMajor && fallbackIdx == -1 {
+				fallbackIdx = i
 			}
 		}
 		out = append(out, JavaRuntimeInfo{
@@ -375,6 +389,11 @@ func (a *App) ListJavaRuntimes() []JavaRuntimeInfo {
 			Status:  status,
 			Path:    path,
 		})
+	}
+	if activeIdx != -1 {
+		out[activeIdx].Status = "Active"
+	} else if fallbackIdx != -1 {
+		out[fallbackIdx].Status = "Active"
 	}
 	return out
 }

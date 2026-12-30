@@ -122,4 +122,13 @@ func TestListJavaRuntimes(t *testing.T) {
 	if runtimes[0].Major != 25 || runtimes[1].Major != 21 || runtimes[2].Major != 17 || runtimes[3].Major != 8 {
 		t.Fatalf("unexpected major order: %+v", runtimes)
 	}
+	active := 0
+	for _, r := range runtimes {
+		if r.Status == "Active" {
+			active++
+		}
+	}
+	if active > 1 {
+		t.Fatalf("expected at most 1 active Java runtime, got %d: %+v", active, runtimes)
+	}
 }

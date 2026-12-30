@@ -1404,6 +1404,9 @@ func (a *App) Launch() string {
 }
 
 func (a *App) launchWithQuickPlay(quickKind, quickTarget string) string {
+	if a.isGameRunning() {
+		return "error: game is already running"
+	}
 	java, err := a.resolveJavaForVersion(a.gameVersion())
 	if err != nil {
 		return "error: " + err.Error()

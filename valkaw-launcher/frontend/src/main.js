@@ -1,5 +1,7 @@
 import './style.css';
-import { initUX } from './ux.js';
+import { initUX, showToast } from './ux.js';
+
+let ux = null;
 
 import { GetConfig, SaveConfig, Launch, CheckUpdate, OpenReleases, InstallClient, CheckInstalled, DetectJava, InstallUpdate, InstallOffline, GetVersions, ListGPUs, CheckRequirements, InstallJava, SetGpuPreference, CheckVulkan, CheckClientUpdate, GetResourceBrowserContext, SearchModrinth, GetModrinthProject, GetModrinthProjectVersions, GetModrinthVersion, DownloadResource, OpenResourceDir, ScanConflictMods, GetVersionProfiles, ListModpackInstances, CreateInstance, InstallModpack, DeleteInstance, LaunchInstance, OpenInstanceFolder, GetInstance, SaveInstanceSettings, GetMinecraftVersions, GetLoaderVersions, ListInstalledJavaMajors, InstallTemurin, GetInstanceContentContext, DownloadResourceToInstance, ListInstanceContent, DeleteInstanceFile, OpenInstanceCategoryFolder, OpenFolder } from '../wailsjs/go/core/App';
 import { EventsOn, BrowserOpenURL } from '../wailsjs/runtime/runtime';
@@ -65,6 +67,7 @@ async function loadConfig() {
     const wl = $('welcome');
     if (wl) wl.textContent = cfg.username ? `Welcome back, ${cfg.username}` : 'Welcome back';
     refreshInstallStatus();
+    ux?.onConfigLoaded?.();
 }
 
 async function loadVersions() {
@@ -248,9 +251,10 @@ async function refreshInstallStatus() {
         res = 'not installed';
     }
     const installed = res === 'installed';
+    const running = !$('runningBar')?.classList.contains('hidden');
     $('installHint').textContent = installed ? 'Installed — ready to play' : res;
     $('installBtn').classList.toggle('hidden', installed);
-    $('playBtn').classList.toggle('hidden', !installed);
+    $('playBtn').classList.toggle('hidden', !installed || running);
 }
 
 function setInstallProgress(stage, pct) {
@@ -777,20 +781,26 @@ $('checkModConflicts').addEventListener('click', async () => {
         const raw = await ScanConflictMods();
         if (raw === 'ok') {
             statusEl.textContent = 'No duplicate mods found. All installed mods are compatible with the bundled client.';
+            showToast('No conflicts', 'All installed mods are compatible.', 'ok', 3000);
         } else if (raw.startsWith('error:')) {
             statusEl.textContent = raw;
+            showToast('Scan error', raw, 'bad', 3500);
         } else {
             const conflicts = JSON.parse(raw);
             if (!conflicts.length) {
                 statusEl.textContent = 'No duplicate mods found.';
+                showToast('No conflicts', 'No duplicate mods found.', 'ok', 3000);
             } else {
                 statusEl.textContent = 'Duplicate mods found (already inside the client): ' +
                     conflicts.map(c => c.file).join(', ') +
                     '. Remove them or Minecraft will refuse to start.';
+                showToast('Conflicts found', conflicts.map(c => c.file).join(', '), 'warn', 5000);
             }
         }
+        ux?.refreshInstalledMods?.();
     } catch (e) {
         statusEl.textContent = 'Scan failed: ' + e;
+        showToast('Scan failed', String(e), 'bad', 3500);
     } finally {
         btn.disabled = false;
         btn.textContent = label;
@@ -1048,6 +1058,7 @@ $('saveBtn').addEventListener('click', async () => {
     const wl = $('welcome');
     if (wl) wl.textContent = cfg.username ? `Welcome back, ${cfg.username}` : 'Welcome back';
     refreshInstallStatus();
+    ux?.onConfigLoaded?.();
 });
 
 /* Saturn scene: drive the moons with requestAnimationFrame, matching the
@@ -1919,7 +1930,7 @@ $('crashCopy').addEventListener('click', async () => {
 });
 $('crashOpenFolder').addEventListener('click', () => { if (crashDir) OpenFolder(crashDir); });
 
-initUX({
+ux = initUX({
     getCfg: () => cfg,
     setCfg: (next) => { cfg = next; },
     showPage,

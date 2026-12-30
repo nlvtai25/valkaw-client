@@ -1856,7 +1856,7 @@ body.fx-paused .saturn-star {
 .log-line.err { color: var(--danger); }
 
 /* Settings Sub-Tabs, Auto-Saved Badge, RAM Slider & Java Table */
-.settings-sheet { max-width: 980px; }
+.settings-sheet { width: min(960px, 100%); max-width: 960px; }
 .settings-top {
     display: flex;
     align-items: flex-end;
@@ -1986,7 +1986,7 @@ body.fx-paused .saturn-star {
 .j-actions { display: flex; gap: 6px; }
 
 /* Discover Page & Installed Mods */
-.discover-sheet { max-width: 1080px; }
+.discover-sheet { width: min(1060px, 100%); max-width: 1060px; }
 .discover-head {
     display: flex;
     align-items: flex-end;
@@ -2134,6 +2134,7 @@ body.fx-paused .saturn-star {
 }
 
 /* Instances Toolbar, Grid/List & Dropzone */
+#page-instances .sheet { width: min(1020px, 100%); max-width: 1020px; }
 .inst-filter-input { width: 170px; flex: none; padding: 6px 10px; }
 .view-toggle { display: inline-flex; gap: 4px; }
 .view-toggle .btn.active { border-color: var(--accent); color: var(--accent); background: rgba(230, 178, 92, 0.12); }

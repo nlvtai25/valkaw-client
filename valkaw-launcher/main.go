@@ -16,7 +16,7 @@ var assets embed.FS
 
 // launcherVersion follows the repository release tags, so the Linux and Windows
 // launchers update from the same numbers.
-const launcherVersion = "v1.0.10"
+const launcherVersion = "v1.0.11"
 
 func main() {
 	app := core.NewApp(launcherVersion)
