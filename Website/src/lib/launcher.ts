@@ -28,7 +28,7 @@ export interface LauncherBuilds {
 
 /** Last published release. Shown when the API is unreachable or rate limited. */
 export const FALLBACK_BUILDS: LauncherBuilds = {
-  version: '1.0.10',
+  version: '1.0.11',
   live: false,
   builds: [
     {
@@ -40,12 +40,12 @@ export const FALLBACK_BUILDS: LauncherBuilds = {
       url: `${RAW_BASE}valkaw-launcher-v1.0.10-linux-amd64`,
     },
     {
-      version: '1.0.10',
+      version: '1.0.11',
       os: 'windows',
       arch: 'amd64',
-      file: 'valkaw-launcher-win-v1.0.10-windows-amd64.exe',
-      sizeMB: 13.3,
-      url: `${RAW_BASE}valkaw-launcher-win-v1.0.10-windows-amd64.exe`,
+      file: 'valkaw-launcher-win-v1.0.11-windows-amd64.exe',
+      sizeMB: 14.2,
+      url: `${RAW_BASE}valkaw-launcher-win-v1.0.11-windows-amd64.exe`,
     },
   ],
 };
@@ -92,7 +92,14 @@ function parseManifest(manifest: LatestManifest): LauncherBuilds | null {
   if (builds.length === 0) return null;
 
   const version = builds.reduce((best, build) => (isNewer(build.version, best) ? build.version : best), builds[0].version);
-  const latest = builds.filter(build => build.version === version).sort((a, b) => a.os.localeCompare(b.os));
+  const perOs = new Map<Platform, LauncherBuild>();
+  for (const build of builds) {
+    const prev = perOs.get(build.os);
+    if (!prev || isNewer(build.version, prev.version)) {
+      perOs.set(build.os, build);
+    }
+  }
+  const latest = Array.from(perOs.values()).sort((a, b) => a.os.localeCompare(b.os));
   return { version, builds: latest, live: true };
 }
 
