@@ -1,3 +1,11 @@
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("./assets/fonts/JetBrainsMono-Medium.ttf") format("truetype");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --bg: #0a0907;
     --bg-2: #17130e;
@@ -28,8 +36,12 @@ html, body {
                 radial-gradient(900px 500px at 100% 10%, #33240f 0%, transparent 55%),
                 var(--bg);
     color: var(--text);
-    font-family: "Segoe UI", "Nunito", Roboto, sans-serif;
+    font-family: "JetBrains Mono", "Segoe UI", monospace;
     overflow: hidden;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
 }
 
 #app {

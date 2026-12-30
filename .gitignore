@@ -53,6 +53,7 @@ graphify-out/
 
 # built client artifacts (see version/README.md)
 version/*.jar
+version-beta/
 
 # stray launcher binaries and frontend bundles
 valkaw-launcher/valkaw-launcher

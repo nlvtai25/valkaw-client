@@ -254,6 +254,7 @@ def main():
     ap.add_argument("--version", default=None, help="MC version, default from config")
     ap.add_argument("--profile", default=None, choices=["gl", "vk"], help="sodium (gl) or vulkan (vk)")
     ap.add_argument("--dry-run", action="store_true", help="print the command, do not run")
+    ap.add_argument("--wait", action="store_true", help="wait until the game process exits")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -268,6 +269,8 @@ def main():
     print()
     if args.dry_run:
         return
+    if args.wait:
+        raise SystemExit(subprocess.call(cmd, cwd=workdir))
     subprocess.Popen(cmd, cwd=workdir)
 
 

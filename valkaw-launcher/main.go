@@ -14,7 +14,8 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
-// launcherVersion is the Linux build; the Windows shell keeps its own number.
+// launcherVersion follows the repository release tags, so the Linux and Windows
+// launchers update from the same numbers.
 const launcherVersion = "v1.0.10"
 
 func main() {

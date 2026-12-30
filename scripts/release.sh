@@ -16,7 +16,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRY_RUN=0
 
-if [[ "$1" == "--dry-run" ]]; then
+if [[ "${1:-}" == "--dry-run" ]]; then
   DRY_RUN=1
   shift
 fi
@@ -112,8 +112,10 @@ release_command() {
 # --------------------------------------------------------------- bump versions
 
 SNAPSHOTS=()
-for dir in "$ROOT"/[0-9]*/; do
-  [[ -f "$dir/valkaw-client/gradle.properties" ]] && SNAPSHOTS+=("${dir%/valkaw-client}")
+for dir in "$ROOT"/[0-9]*; do
+  if [[ -d "$dir" && -f "$dir/valkaw-client/gradle.properties" ]]; then
+    SNAPSHOTS+=("$dir")
+  fi
 done
 if [[ ${#SNAPSHOTS[@]} -eq 0 ]]; then
   echo "error: no snapshots found under $ROOT" >&2
@@ -161,6 +163,13 @@ fi
 # --------------------------------------------------------- create GitHub release
 
 echo "==> creating GitHub release $TAG"
-eval "$(release_command "$VERSION")"
+RELEASE_JARS=()
+while IFS= read -r j; do
+  RELEASE_JARS+=("$ROOT/version/$j")
+done < <(jars_for_version "$VERSION")
+gh release create "$TAG" \
+  "${RELEASE_JARS[@]}" \
+  --title "Valkaw Client v$VERSION" \
+  --notes "See the release notes on the website. Jars (Fabric): Sodium for 1.21.11 / 26.1.2 / 26.2 / 26.3; VulkanMod for 1.21.11 / 26.1.2 / 26.2."
 
 echo "==> done — v$VERSION released. Remember to sync the website (Website/src/data/content.ts) and assets/downloads/latest.json if the launcher changed."

@@ -41,7 +41,45 @@ const (
 // baseVersions are always offered in the version selector, even before any
 // client build has been cached, so a fresh install has something to pick.
 // Cached builds are merged in on top of these.
-var baseVersions = []string{"1.21.11", "26.1.2", "26.2"}
+var baseVersions = []string{"1.21.11", "26.1.2", "26.2", "26.3"}
+
+// defaultJVMArgs returns tuned G1GC flags scaled to the configured heap size.
+// Small heaps avoid oversized 8M regions and AlwaysPreTouch commit spikes.
+// ExplicitGCInvokesConcurrent keeps manual GC triggers from stalling the game.
+func defaultJVMArgs(minMB, maxMB int) []string {
+	if minMB <= 0 || minMB > maxMB {
+		minMB = initialHeapMB(maxMB)
+	}
+	regionSize := "8M"
+	if maxMB <= 4096 {
+		regionSize = "4M"
+	}
+	args := []string{
+		fmt.Sprintf("-Xms%dM", minMB),
+		fmt.Sprintf("-Xmx%dM", maxMB),
+		"-XX:+UnlockExperimentalVMOptions",
+		"-XX:+UseG1GC",
+		"-XX:+ParallelRefProcEnabled",
+		"-XX:MaxGCPauseMillis=50",
+		"-XX:+ExplicitGCInvokesConcurrent",
+		"-XX:G1NewSizePercent=30",
+		"-XX:G1MaxNewSizePercent=40",
+		"-XX:G1HeapRegionSize=" + regionSize,
+		"-XX:G1ReservePercent=20",
+		"-XX:G1HeapWastePercent=5",
+		"-XX:G1MixedGCCountTarget=4",
+		"-XX:InitiatingHeapOccupancyPercent=15",
+		"-XX:G1MixedGCLiveThresholdPercent=90",
+		"-XX:G1RSetUpdatingPauseTimePercent=5",
+		"-XX:SurvivorRatio=32",
+		"-XX:+PerfDisableSharedMem",
+		"-XX:MaxTenuringThreshold=1",
+	}
+	if maxMB > 4096 {
+		args = append(args, "-XX:+AlwaysPreTouch")
+	}
+	return args
+}
 
 var httpClient = &http.Client{Timeout: 30 * time.Minute}
 
@@ -1456,27 +1494,7 @@ func (a *App) Launch() string {
 		"quickPlayRealms":       "",
 	}
 
-	jvmArgs := []string{
-		fmt.Sprintf("-Xms%dM", initialHeapMB(a.config.MemoryMB)),
-		fmt.Sprintf("-Xmx%dM", a.config.MemoryMB),
-		"-XX:+UnlockExperimentalVMOptions",
-		"-XX:+UseG1GC",
-		"-XX:+ParallelRefProcEnabled",
-		"-XX:MaxGCPauseMillis=50",
-		"-XX:+AlwaysPreTouch",
-		"-XX:G1NewSizePercent=30",
-		"-XX:G1MaxNewSizePercent=40",
-		"-XX:G1HeapRegionSize=8M",
-		"-XX:G1ReservePercent=20",
-		"-XX:G1HeapWastePercent=5",
-		"-XX:G1MixedGCCountTarget=4",
-		"-XX:InitiatingHeapOccupancyPercent=15",
-		"-XX:G1MixedGCLiveThresholdPercent=90",
-		"-XX:G1RSetUpdatingPauseTimePercent=5",
-		"-XX:SurvivorRatio=32",
-		"-XX:+PerfDisableSharedMem",
-		"-XX:MaxTenuringThreshold=1",
-	}
+	jvmArgs := defaultJVMArgs(initialHeapMB(a.config.MemoryMB), a.config.MemoryMB)
 	for _, arg := range resolveArgs(v.Arguments.JVM, repl, false) {
 		if strings.TrimSpace(arg) != "" {
 			jvmArgs = append(jvmArgs, expand(arg, repl))

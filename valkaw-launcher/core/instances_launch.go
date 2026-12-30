@@ -270,27 +270,7 @@ func (a *App) LaunchInstance(id string) string {
 		"quickPlayRealms":       "",
 	}
 
-	jvmArgs := []string{
-		fmt.Sprintf("-Xms%dM", initialHeapMB(a.instanceMemoryMax(*in))),
-		fmt.Sprintf("-Xmx%dM", a.instanceMemoryMax(*in)),
-		"-XX:+UnlockExperimentalVMOptions",
-		"-XX:+UseG1GC",
-		"-XX:+ParallelRefProcEnabled",
-		"-XX:MaxGCPauseMillis=50",
-		"-XX:+AlwaysPreTouch",
-		"-XX:G1NewSizePercent=30",
-		"-XX:G1MaxNewSizePercent=40",
-		"-XX:G1HeapRegionSize=8M",
-		"-XX:G1ReservePercent=20",
-		"-XX:G1HeapWastePercent=5",
-		"-XX:G1MixedGCCountTarget=4",
-		"-XX:InitiatingHeapOccupancyPercent=15",
-		"-XX:G1MixedGCLiveThresholdPercent=90",
-		"-XX:G1RSetUpdatingPauseTimePercent=5",
-		"-XX:SurvivorRatio=32",
-		"-XX:+PerfDisableSharedMem",
-		"-XX:MaxTenuringThreshold=1",
-	}
+	jvmArgs := defaultJVMArgs(a.instanceMemoryMin(*in), a.instanceMemoryMax(*in))
 	for _, arg := range resolveArgs(v.Arguments.JVM, repl, false) {
 		if strings.TrimSpace(arg) != "" {
 			jvmArgs = append(jvmArgs, expand(arg, repl))
@@ -568,14 +548,9 @@ func (a *App) installMrpack(mrpackPath string, in Instance) error {
 			continue
 		}
 		sha := f.Hashes["sha1"]
-		pct := 50
-		if total > 0 {
-			pct = 50 + int(done*40/total)
-		}
 		if err := downloadFile(url, target, f.FileSize, sha, func(n int64) {
 			atomic.AddInt64(&done, n)
 			a.progress(pt, stage, 50, 90, atomic.LoadInt64(&done), total)
-			_ = pct
 		}); err != nil {
 			return fmt.Errorf("modpack file %s: %w", f.Path, err)
 		}
