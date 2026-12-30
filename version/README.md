@@ -14,7 +14,7 @@ valkaw-<profile>-<game-ver>-<client-ver>.jar
 - `game-ver` / `client-ver` never contain a dash; the last dash is the only
   boundary between them.
 
-Example: `valkaw-sodium-1.21.11-1.0.6.jar`.
+Example: `valkaw-sodium-1.21.11-1.0.9.2.jar`.
 
 Variant availability: `sodium` builds for every version; `vulkan` builds for
 1.21.11 / 26.1.2 / 26.2 only (26.3 is sodium-only by design).

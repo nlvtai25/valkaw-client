@@ -1,4 +1,7 @@
-# Valkaw Client / Valkaw Launcher — Plan
+# Valkaw Client / Valkaw Launcher — Plan (Historical v1 Draft)
+
+> **Lưu ý:** Đây là bản kế hoạch ban đầu (chỉ nhắm `1.21.11`, trước khi tách snapshot `26.x`). Trạng thái hiện tại xem `HANDOFF.md` và `docs/valkaw_truth_report_vi.md`.
+> - Đã chốt: **Wails (Go)**, **KHÔNG** module cheat/ghost, shader **tắt mặc định**, có **auto-update launcher**, artifact chuẩn `valkaw-<profile>-<game-ver>-<client-ver>.jar`.
 
 ## 1. Mục tiêu
 - Client Minecraft Java **1.21.11**, mod loader **Fabric** (loader mới nhất, hiện 0.20.1 cho 1.21.11).

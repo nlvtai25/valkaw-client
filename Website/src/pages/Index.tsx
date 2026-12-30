@@ -46,7 +46,7 @@ function Hero() {
           <div className="hero-intro">
             <h1 style={{ '--i': 0 } as CSSProperties}>Minecraft, instrumented.</h1>
             <p className="lead" style={{ '--i': 1 } as CSSProperties}>
-              FPS, ping and memory on one HUD, seven performance tools and 38 client-side modules for
+              FPS, ping and memory on one HUD, seven performance tools and 39 client-side modules for
               1.21.11 — nothing about how you move ever reaches the server.
             </p>
             <div className="actions" style={{ '--i': 2 } as CSSProperties}>
@@ -60,7 +60,7 @@ function Hero() {
                 </Link>
               )}
               <Link to="/features" className="btn btn--quiet">
-                Read the 38 modules
+                Read the 39 modules
               </Link>
             </div>
             <div className="hero-meta" style={{ '--i': 3 } as CSSProperties}>
@@ -153,7 +153,7 @@ function Modules() {
 
         <div style={{ marginTop: 'var(--space-xl)' }}>
           <Link to="/features" className="link">
-            All 38 modules and their defaults
+            All 39 modules and their defaults
           </Link>
         </div>
       </div>

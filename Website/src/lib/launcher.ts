@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
  * folder keeps the site in step with what the launcher's own updater sees.
  */
 const REPO = 'nlvtai25/valkaw-client';
-const CONTENTS_API = `https://api.github.com/repos/${REPO}/contents/assets/downloads`;
+const LATEST_MANIFEST = `https://raw.githubusercontent.com/${REPO}/main/assets/downloads/latest.json`;
 const RAW_BASE = `https://github.com/${REPO}/raw/main/assets/downloads/`;
 
 export type Platform = 'linux' | 'windows' | 'darwin';
@@ -59,9 +59,8 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
 /** Matches both `valkaw-launcher-v1.0.10-linux-amd64` and the `-win-` variant. */
 const FILE_NAME = /^valkaw-launcher-(?:win-)?v?(\d+(?:\.\d+)*)-(linux|windows|darwin)-([a-z0-9]+)(?:\.exe)?$/;
 
-interface ContentEntry {
-  name: string;
-  size: number;
+interface LatestManifest {
+  files?: string[];
 }
 
 function isNewer(a: string, b: string): boolean {
@@ -74,18 +73,20 @@ function isNewer(a: string, b: string): boolean {
   return false;
 }
 
-function parseListing(entries: ContentEntry[]): LauncherBuilds | null {
+function parseManifest(manifest: LatestManifest): LauncherBuilds | null {
+  const files = manifest.files ?? [];
   const builds: LauncherBuild[] = [];
-  for (const entry of entries) {
-    const match = FILE_NAME.exec(entry.name);
+  for (const name of files) {
+    const match = FILE_NAME.exec(name);
     if (!match) continue;
+    const known = FALLBACK_BUILDS.builds.find(build => build.file === name);
     builds.push({
       version: match[1],
       os: match[2] as Platform,
       arch: match[3],
-      file: entry.name,
-      sizeMB: Math.round((entry.size / 1048576) * 10) / 10,
-      url: RAW_BASE + entry.name,
+      file: name,
+      sizeMB: known?.sizeMB ?? 0,
+      url: RAW_BASE + name,
     });
   }
   if (builds.length === 0) return null;
@@ -105,12 +106,11 @@ export function loadLauncherBuilds(): Promise<LauncherBuilds> {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(CONTENTS_API, {
-        headers: { Accept: 'application/vnd.github+json' },
+      const res = await fetch(LATEST_MANIFEST, {
         signal: controller.signal,
       });
       if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
-      return parseListing((await res.json()) as ContentEntry[]) ?? FALLBACK_BUILDS;
+      return parseManifest((await res.json()) as LatestManifest) ?? FALLBACK_BUILDS;
     } finally {
       window.clearTimeout(timer);
     }

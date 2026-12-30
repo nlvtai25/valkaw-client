@@ -1,6 +1,6 @@
 # Valkaw Client — website
 
-Marketing site for [Valkaw Client](https://github.com/nlvtai25/valkaw-client), a Fabric client for Minecraft 1.21.11. Static output, no backend.
+Marketing site for [Valkaw Client](https://github.com/nlvtai25/valkaw-client), a Fabric client for Minecraft `1.21.11`, `26.1.2`, `26.2`, and `26.3`. Static output, no backend.
 
 ## Stack
 
@@ -48,7 +48,7 @@ When a client or launcher release is published, update this site in the same pul
 1. **Client release** — bump `DOWNLOADS` in `src/data/content.ts` (version, file names, size, SHA256, release date, changelog for both builds) and the version strings in `Navbar.tsx`, `Features.tsx` and `Download.tsx`. The jar download buttons stay pointed at `releases/latest/download/`, so after the entries change no URL edit is needed.
 2. **Launcher release** — the site reads `assets/downloads/latest.json` at runtime (see `src/lib/launcher.ts`), but `FALLBACK_BUILDS` in that file still has to be bumped by hand.
 3. **Counts** — module totals live in `STATS`, `BRAND.description`, the hero strings in `Index.tsx` and the meta descriptions in `index.html`; grep for the old number before pushing.
-4. Check `CHANGELOG.md` first, then `npm run build`, then push. A push that touches anything under `Website/` redeploys automatically — run the workflow manually (Actions → Deploy website → Run workflow) if the deploy failed.
+4. Check the GitHub Release notes (no `CHANGELOG.md` in repo), run `npm run build`, then push. A push that touches anything under `Website/` redeploys automatically — run the workflow manually (Actions → Deploy website → Run workflow) if the deploy failed.
 
 So: launcher or client update → always update the site data → deploy follows on push. Do not leave the site naming an older release than the repository.
 

@@ -22,7 +22,7 @@ Highlights: an in-game HUD editor, a custom Symbols/Color chat panel, a hand-wri
 
 ## The launcher
 
-A Go + Wails desktop app for **Linux** and **Windows**. It picks the renderer, installs the profile, downloads the matching client jar, sets up Java 21 if needed, and launches the game — **offline-friendly**.
+A Go + Wails desktop app for **Linux** and **Windows**. It picks the renderer, installs the profile, downloads the matching client jar, sets up Java (21 for 1.21.x, 25 for 26.x) if needed, and launches the game — **offline-friendly**.
 
 Pre-built launcher binaries live in `assets/downloads/`, tracked by `assets/downloads/latest.json` for automatic updates.
 
@@ -31,11 +31,12 @@ Pre-built launcher binaries live in `assets/downloads/`, tracked by `assets/down
 - Client: each snapshot folder has its own `README.md` (e.g. `1.21.11/README.md`).
 - Launcher: `valkaw-launcher/` (Linux) and `valkaw-launcher-win/` (Windows).
 
-Build everything from the repo root:
+Build from the repo root:
 
 ```bash
-./scripts/build-all.sh            # all client snapshots + both launchers
-./scripts/build-all.sh --clients  # client jars only
+./scripts/build-all.sh                # all client snapshots + both launchers
+./scripts/build-all.sh --clients      # client jars only
+./scripts/build-version.sh 1.21.11    # one snapshot
 ```
 
 ## Downloads

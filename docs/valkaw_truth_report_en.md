@@ -1,6 +1,6 @@
 # Valkaw Client & Launcher — Technical Report
 
-> English · Tiếng Việt: `docs/valkaw_truth_report_vi.md`
+> English · Tiếng Việt: `docs/valkaw_truth_report_vi.md` · Versions: Client `1.0.9.2`, Launcher `v1.0.10`
 
 Valkaw is a Fabric-based Minecraft QoL client (HUD / performance / utility
 modules only) plus a Go + Wails desktop launcher for Linux and Windows.
@@ -24,7 +24,7 @@ MinecraftClient/
 ├── version/                   # Built jars: valkaw-<profile>-<mc-ver>-<client-ver>.jar
 ├── version-beta/              # Beta jars (auto-bumped patch)
 ├── assets/downloads/          # Launcher binaries + latest.json
-├── Website/                   # Vue + Vite site, deployed to GitHub Pages
+├── Website/                   # React 19 + Vite site, deployed to GitHub Pages
 └── docs/                      # In-tree docs + this report
 ```
 
