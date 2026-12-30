@@ -7,10 +7,14 @@
 		{
 			"type": "ttf",
 			"file": "valkawclient:valkaw.ttf",
-			"size": 11.0,
+			"size": 10.0,
 			"oversample": 2.0,
 			"shift": [0.0, 0.0],
 			"skip": ""
+		},
+		{
+			"type": "reference",
+			"id": "minecraft:include/unifont"
 		},
 		{
 			"type": "reference",
@@ -18,10 +22,6 @@
 			"filter": {
 				"uniform": false
 			}
-		},
-		{
-			"type": "reference",
-			"id": "minecraft:include/unifont"
 		}
 	]
 }

@@ -5,8 +5,7 @@ import com.valkaw.client.hud.Hud;
 import com.valkaw.client.module.HudModule;
 import com.valkaw.client.module.Layout;
 import com.valkaw.client.module.Setting;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -46,8 +45,9 @@ public class TimeModule extends HudModule {
 		long now = System.currentTimeMillis();
 		if (now - lastClock >= 1000L) {
 			lastClock = now;
-			day = LocalDate.now().format(dayFormatter);
-			clock = LocalTime.now().format(timeFormatter);
+			LocalDateTime localNow = LocalDateTime.now();
+			day = localNow.format(dayFormatter);
+			clock = localNow.format(timeFormatter);
 		}
 		if (layout == Layout.HORIZONTAL) {
 			int first = Hud.chip(graphics, font, x, y, "Day", day);

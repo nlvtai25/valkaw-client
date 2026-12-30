@@ -3,6 +3,7 @@ package com.valkaw.client.hud;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.ModuleManager;
 import com.valkaw.client.module.TextStyle;
+import com.valkaw.client.module.utility.MonoFontModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,6 +20,7 @@ public final class Hud {
 	private static TextStyle style = new TextStyle(CYAN);
 	private static TextStyle effective = style;
 	private static Font cachedFont;
+	private static int cachedFontGen = -1;
 	private static final java.util.HashMap<String, Integer> WIDTHS = new java.util.HashMap<>();
 	private static final java.util.HashMap<String, int[]> CUMW = new java.util.HashMap<>();
 	private static final String[] ASCII = new String[128];
@@ -93,7 +95,12 @@ public final class Hud {
 		graphics.fill(x, y, x + w, y + 11, down ? 0xD0122A3A : BG);
 		graphics.renderOutline(x, y, w, 11, down ? 0xFF9EC7F0 : 0x559EC7F0);
 		int color = down ? 0xFFEAF6FF : color();
-		graphics.drawString(font, label, x + (w - font.width(label)) / 2, y + 2, color, false);
+		MonoFontModule.enterClientScope();
+		try {
+			graphics.drawString(font, label, x + (w - width(font, label)) / 2, y + 2, color, false);
+		} finally {
+			MonoFontModule.exitClientScope();
+		}
 	}
 
 	/** Raw value chip with an explicit colour, used by status icons. */
@@ -101,23 +108,39 @@ public final class Hud {
 		int width = 2 + width(font, value);
 		int bx = plateX(x);
 		graphics.fill(bx, y, bx + width, y + 11, BG);
-		graphics.drawString(font, value, bx + 1, y + 2, color, false);
+		MonoFontModule.enterClientScope();
+		try {
+			graphics.drawString(font, value, bx + 1, y + 2, color, false);
+		} finally {
+			MonoFontModule.exitClientScope();
+		}
 		return width;
+	}
+
+	private static void ensureCache(Font font) {
+		int gen = MonoFontModule.generation();
+		if (font != cachedFont || gen != cachedFontGen) {
+			WIDTHS.clear();
+			CUMW.clear();
+			cachedFont = font;
+			cachedFontGen = gen;
+		}
 	}
 
 	public static int width(Font font, String text) {
 		if (text == null || text.isEmpty()) {
 			return 0;
 		}
-		if (font != cachedFont) {
-			WIDTHS.clear();
-			CUMW.clear();
-			cachedFont = font;
-		}
+		ensureCache(font);
 		// Transient numeric strings (FPS, CPS, ping, coords) change every frame
 		// and only pollute the cache, so measure them directly instead.
 		if (isNumeric(text)) {
-			return font.width(text);
+			MonoFontModule.enterClientScope();
+			try {
+				return font.width(text);
+			} finally {
+				MonoFontModule.exitClientScope();
+			}
 		}
 		Integer cached = WIDTHS.get(text);
 		if (cached != null) {
@@ -125,7 +148,13 @@ public final class Hud {
 		}
 		// Measure the styled component so bold &-codes widen the chip like they
 		// do when drawn, instead of under-measuring the plain text.
-		int value = hasCodes(text) ? font.width(component(text)) : font.width(text);
+		int value;
+		MonoFontModule.enterClientScope();
+		try {
+			value = hasCodes(text) ? font.width(component(text)) : font.width(text);
+		} finally {
+			MonoFontModule.exitClientScope();
+		}
 		if (WIDTHS.size() > 256) {
 			WIDTHS.clear();
 		}
@@ -138,40 +167,48 @@ public final class Hud {
 		if (text == null || text.isEmpty()) {
 			return;
 		}
-		if (hasCodes(text)) {
-			graphics.drawString(font, component(text), x, y, effective.color(), false);
-			return;
-		}
-		// shortcut: per-char draw allocates a String and re-measures the glyph; only animated styles pay it.
-		if (effective.mode() == TextStyle.Mode.RAINBOW || effective.mode() == TextStyle.Mode.GRADIENT
-				|| effective.mode() == TextStyle.Mode.PULSE) {
-			int[] cw = cumWidths(font, text);
-			long now = System.currentTimeMillis();
-			for (int i = 0; i < text.length(); i++) {
-				char ch = text.charAt(i);
-				String s = ch < 128 ? ASCII[ch] : text.substring(i, i + 1);
-				int color = effective.colorAt(i, text.length(), now);
-				graphics.drawString(font, s, x + cw[i], y, color, false);
+		MonoFontModule.enterClientScope();
+		try {
+			if (hasCodes(text)) {
+				graphics.drawString(font, component(text), x, y, effective.color(), false);
+				return;
 			}
-			return;
+			// shortcut: per-char draw allocates a String and re-measures the glyph; only animated styles pay it.
+			if (effective.mode() == TextStyle.Mode.RAINBOW || effective.mode() == TextStyle.Mode.GRADIENT
+					|| effective.mode() == TextStyle.Mode.PULSE) {
+				int[] cw = cumWidths(font, text);
+				long now = System.currentTimeMillis();
+				for (int i = 0; i < text.length(); i++) {
+					char ch = text.charAt(i);
+					String s = ch < 128 ? ASCII[ch] : text.substring(i, i + 1);
+					int color = effective.colorAt(i, text.length(), now);
+					graphics.drawString(font, s, x + cw[i], y, color, false);
+				}
+				return;
+			}
+			graphics.drawString(font, text, x, y, effective.color(), false);
+		} finally {
+			MonoFontModule.exitClientScope();
 		}
-		graphics.drawString(font, text, x, y, effective.color(), false);
 	}
 
 	/** Cached per-char cumulative X offsets so animated text never re-measures glyphs. */
 	private static int[] cumWidths(Font font, String text) {
-		if (font != cachedFont) {
-			WIDTHS.clear();
-			CUMW.clear();
-			cachedFont = font;
-		}
+		ensureCache(font);
 		int[] cw = CUMW.get(text);
 		if (cw != null) {
 			return cw;
 		}
 		cw = new int[text.length() + 1];
-		for (int i = 0; i < text.length(); i++) {
-			cw[i + 1] = cw[i] + font.width(text.substring(i, i + 1));
+		MonoFontModule.enterClientScope();
+		try {
+			for (int i = 0; i < text.length(); i++) {
+				char ch = text.charAt(i);
+				String s = ch < 128 ? ASCII[ch] : text.substring(i, i + 1);
+				cw[i + 1] = cw[i] + font.width(s);
+			}
+		} finally {
+			MonoFontModule.exitClientScope();
 		}
 		if (CUMW.size() > 256) {
 			CUMW.clear();
@@ -182,7 +219,9 @@ public final class Hud {
 
 	private static boolean isNumeric(String text) {
 		for (int i = 0; i < text.length(); i++) {
-			if (!Character.isDigit(text.charAt(i))) {
+			char c = text.charAt(i);
+			if (!Character.isDigit(c) && c != '-' && c != '.' && c != ':' && c != '%'
+					&& c != '/' && c != ',' && c != ' ') {
 				return false;
 			}
 		}

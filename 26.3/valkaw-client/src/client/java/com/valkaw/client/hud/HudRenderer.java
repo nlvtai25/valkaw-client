@@ -3,6 +3,7 @@ package com.valkaw.client.hud;
 import com.valkaw.client.gui.HudEditorScreen;
 import com.valkaw.client.module.HudModule;
 import com.valkaw.client.module.ModuleManager;
+import com.valkaw.client.module.utility.MonoFontModule;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -81,20 +82,34 @@ public final class HudRenderer {
 			lastScreenWidth = screenWidth;
 			layoutDirty = false;
 		}
-		for (HudModule module : modules)
+		MonoFontModule.enterClientScope();
+		try
 		{
-			if (module.isEnabled())
+			boolean needRelayout = false;
+			for (HudModule module : modules)
 			{
-				int prevW = module.editorWidth();
-				int prevH = module.editorHeight();
-				Hud.use(module);
-				module.render(graphics, mc.font);
-				module.rememberSize();
-				if (!inEditor && (module.editorWidth() != prevW || module.editorHeight() != prevH))
+				if (module.isEnabled())
 				{
-					layout(modules, screenWidth);
+					int prevW = module.editorWidth();
+					int prevH = module.editorHeight();
+					Hud.use(module);
+					module.render(graphics, mc.font);
+					module.rememberSize();
+					if (!inEditor && (module.editorWidth() != prevW || module.editorHeight() != prevH))
+					{
+						needRelayout = true;
+					}
 				}
 			}
+			if (needRelayout)
+			{
+				layout(modules, screenWidth);
+				lastScreenWidth = screenWidth;
+			}
+		}
+		finally
+		{
+			MonoFontModule.exitClientScope();
 		}
 	}
 }

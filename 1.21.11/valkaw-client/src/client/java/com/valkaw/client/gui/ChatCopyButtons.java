@@ -3,6 +3,7 @@ package com.valkaw.client.gui;
 import com.valkaw.client.module.ModuleManager;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -10,6 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -22,11 +24,15 @@ public final class ChatCopyButtons {
 	private static final List<Entry> ENTRIES = new ArrayList<>();
 	/** Prefix added by the Chat Timestamps module, dropped from the copied text. */
 	private static final Pattern STAMP = Pattern.compile("^(?:[&§].)*\\[\\d{1,2}:\\d{2}(:\\d{2})?(\\s?[AP]M)?\\]\\s?");
+	/** Legacy formatting codes stripped only when checking whether a line is effectively blank. */
+	private static final Pattern CODES = Pattern.compile("[&§][0-9a-fA-Fk-oK-OrR]");
 	/** Color value to legacy code, so a copied line keeps the colors the server sent. */
 	private static final Map<Integer, ChatFormatting> BY_COLOR = new HashMap<>();
 	private static final String HEX = "0123456789ABCDEF";
 	/** codes() result per style; chat lines reuse the same handful of styles every frame. */
 	private static final Map<Style, String> CODE_CACHE = new HashMap<>();
+	/** Cached plain() strings per chat line; avoids rebuilding unchanged lines every frame. */
+	private static final Map<FormattedCharSequence, String> PLAIN_CACHE = new IdentityHashMap<>();
 
 	static {
 		for (ChatFormatting formatting : ChatFormatting.values()) {
@@ -55,9 +61,19 @@ public final class ChatCopyButtons {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
+		int contentWidth = minecraft.font.width(content);
+		if (contentWidth <= 0) {
+			return;
+		}
+		int x = contentWidth + 6;
+		// Hit boxes and plain text are only needed when chat is focused and clickable.
+		if (!(minecraft.screen instanceof ChatScreen)) {
+			drawChip(graphics, minecraft.font, x, y, opacity);
+			return;
+		}
 		String text = plain(content);
 		float scale = minecraft.options.chatScale().get().floatValue();
-		draw(graphics, minecraft.font, minecraft.font.width(content) + 6, y, scale, text, opacity);
+		draw(graphics, minecraft.font, x, y, scale, text, opacity);
 	}
 
 	/**
@@ -65,19 +81,24 @@ public final class ChatCopyButtons {
 	 * remembers its screen-space rectangle for hit testing.
 	 */
 	public static void draw(GuiGraphics graphics, Font font, int x, int y, float scale, String text, float opacity) {
-		if (ENTRIES.size() >= 128 || text.isBlank()) {
+		if (ENTRIES.size() >= 128 || CODES.matcher(STAMP.matcher(text).replaceFirst("")).replaceAll("").isBlank()) {
 			return;
 		}
 		int w = labelWidth(font);
-		Ui.round(graphics, x, y, w, HEIGHT, 3, Ui.alpha(Ui.SURFACE_3, opacity));
-		graphics.renderOutline(x, y, w, HEIGHT, Ui.alpha(Ui.LINE, opacity));
-		Ui.text(graphics, font, LABEL, x + 3, y + 1, Ui.alpha(Ui.ACCENT, opacity));
+		drawChip(graphics, font, x, y, opacity);
 		ENTRIES.add(new Entry(
 				(int) ((x + 4) * scale),
 				(int) (y * scale),
 				(int) Math.ceil(w * scale),
 				(int) Math.ceil(HEIGHT * scale),
 				text));
+	}
+
+	private static void drawChip(GuiGraphics graphics, Font font, int x, int y, float opacity) {
+		int w = labelWidth(font);
+		Ui.round(graphics, x, y, w, HEIGHT, 3, Ui.alpha(Ui.SURFACE_3, opacity));
+		graphics.renderOutline(x, y, w, HEIGHT, Ui.alpha(Ui.LINE, opacity));
+		Ui.text(graphics, font, LABEL, x + 3, y + 1, Ui.alpha(Ui.ACCENT, opacity));
 	}
 
 	/** Copies the line under the cursor; false when no chip was hit. */
@@ -96,6 +117,10 @@ public final class ChatCopyButtons {
 
 	/** Rebuilds the text with the & codes the line was rendered with. */
 	private static String plain(FormattedCharSequence text) {
+		String cached = PLAIN_CACHE.get(text);
+		if (cached != null) {
+			return cached;
+		}
 		StringBuilder out = new StringBuilder();
 		String[] last = { "" };
 		boolean[] started = { false };
@@ -112,7 +137,12 @@ public final class ChatCopyButtons {
 			out.appendCodePoint(codePoint);
 			return true;
 		});
-		return out.toString();
+		String result = out.toString();
+		if (PLAIN_CACHE.size() > 128) {
+			PLAIN_CACHE.clear();
+		}
+		PLAIN_CACHE.put(text, result);
+		return result;
 	}
 
 	private static String codes(Style style) {

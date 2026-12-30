@@ -40,6 +40,7 @@ import com.valkaw.client.module.utility.CopyCoordsModule;
 import com.valkaw.client.module.utility.FreelookModule;
 import com.valkaw.client.module.utility.FullbrightModule;
 import com.valkaw.client.module.utility.HidePlayersModule;
+import com.valkaw.client.module.utility.MonoFontModule;
 import com.valkaw.client.module.utility.NoBobbingModule;
 import com.valkaw.client.module.utility.NoFireModule;
 import com.valkaw.client.module.utility.NoHurtCamModule;
@@ -50,14 +51,18 @@ import com.valkaw.client.module.utility.ZoomModule;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
@@ -67,6 +72,11 @@ import org.slf4j.LoggerFactory;
 public final class ModuleManager {
 	private static final Logger LOGGER = LoggerFactory.getLogger("valkawclient");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final ExecutorService SAVE_EXECUTOR = Executors.newSingleThreadExecutor(task -> {
+		Thread thread = new Thread(task, "valkaw-config-writer");
+		thread.setDaemon(true);
+		return thread;
+	});
 	private static final ModuleManager INSTANCE = new ModuleManager();
 
 	private final List<Module> modules = new ArrayList<>();
@@ -138,6 +148,7 @@ public final class ModuleManager {
 		register(new MenuBackdropModule());
 		register(new BetterTooltipsModule());
 		register(new MemoryCleanerModule());
+		register(new MonoFontModule());
 		load();
 		LOGGER.info("Valkaw modules ready: {}", modules.size());
 	}
@@ -295,11 +306,33 @@ public final class ModuleManager {
 		}
 		root.add("modules", entries);
 		Path path = configPath();
+		String json = GSON.toJson(root);
+		SAVE_EXECUTOR.submit(() -> writeConfig(path, json));
+	}
+
+	private static void writeConfig(Path path, String json) {
+		Path parent = path.getParent();
+		Path temp = null;
 		try {
-			Files.createDirectories(path.getParent());
-			Files.writeString(path, GSON.toJson(root));
+			if (parent != null) {
+				Files.createDirectories(parent);
+			}
+			temp = path.resolveSibling(path.getFileName().toString() + ".tmp");
+			Files.writeString(temp, json, StandardCharsets.UTF_8);
+			try {
+				Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException ignored) {
+				Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
+			}
 		} catch (IOException e) {
 			LOGGER.warn("Could not save Valkaw config", e);
+			if (temp != null) {
+				try {
+					Files.deleteIfExists(temp);
+				} catch (IOException ignored) {
+					// Best-effort cleanup of failed temp write.
+				}
+			}
 		}
 	}
 

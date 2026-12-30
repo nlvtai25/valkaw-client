@@ -1,6 +1,7 @@
 package com.valkaw.client.gui;
 
 import com.valkaw.client.ValkawClient;
+import com.valkaw.client.module.utility.MonoFontModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -87,6 +88,15 @@ public final class ChatSymbolPanel {
 	}
 
 	public static void render(ChatScreen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		MonoFontModule.enterClientScope();
+		try {
+			renderInner(screen, graphics, mouseX, mouseY);
+		} finally {
+			MonoFontModule.exitClientScope();
+		}
+	}
+
+	private static void renderInner(ChatScreen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		Font font = Minecraft.getInstance().font;
 		int tx = tabX(screen.width);
 		int ty = tabY(screen.height);

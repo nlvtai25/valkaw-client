@@ -14,7 +14,6 @@ import java.util.stream.Stream;
 import java.nio.charset.StandardCharsets;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -28,9 +27,19 @@ public class PcInfoModule extends HudModule {
 	private static Path gpuPath;
 	private static boolean gpuResolved;
 	private static String gpuName;
+	private static final boolean IS_WINDOWS =
+			System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+	private static final Object WIN_LOCK = new Object();
 	private static final AtomicInteger WIN_BUSY = new AtomicInteger(-1);
-	private static volatile boolean winStarted;
-	private static volatile Process winProc;
+	private static volatile boolean winRunning;
+	private static volatile int winGeneration;
+	private static Thread winThread;
+	private static Process winProc;
+
+	static {
+		Runtime.getRuntime().addShutdownHook(
+				new Thread(PcInfoModule::stopWindowsGpuPoll, "valkaw-pc-info-gpu-cleanup"));
+	}
 
 	private Layout layout = Layout.VERTICAL;
 	private boolean ramPercent;
@@ -42,11 +51,6 @@ public class PcInfoModule extends HudModule {
 	public PcInfoModule() {
 		super("pc-info", "PC Info", 120, 70);
 		setEnabled(true);
-		// Warm up the Windows GPU poll at mod init so the HUD has data before the
-		// first draw instead of showing N/A for the first few seconds.
-		if (System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")) {
-			windowsGpuBusyPercent();
-		}
 	}
 
 	@Override
@@ -185,58 +189,99 @@ public class PcInfoModule extends HudModule {
 	}
 
 	/** Windows-only: overall GPU utilization from Windows performance counters. A single
-	 * long-lived PowerShell process streams a value every 0.5s, so a cold start is never
+	 * long-lived PowerShell process streams a value every 1.5s, so a cold start is never
 	 * paid per sample and a stuck child cannot block the reader. Keep the last good value.
 	 */
 	private static int windowsGpuBusyPercent() {
-		if (!winStarted) {
-			winStarted = true;
-			Executors.newSingleThreadExecutor().execute(() -> {
-				try {
-					// Max across engines mirrors Task Manager's overall GPU util; the sum over
-					// hundreds of engine counters overshoots and reads as a stuck constant.
-					Process p = new ProcessBuilder("powershell", "-NoProfile", "-Command",
-							"while($true){$s=(Get-Counter '\\GPU Engine(*)\\Utilization Percentage' -ErrorAction SilentlyContinue).CounterSamples;",
-							"$mx=$s | Measure-Object -Property CookedValue -Maximum;",
-							"if($mx -and $mx.Maximum -ne $null){[Console]::Out.WriteLine([math]::Round($mx.Maximum))}else{[Console]::Out.WriteLine('-1')};",
-							"[Console]::Out.Flush(); Start-Sleep -Seconds 0.5}")
-							.redirectErrorStream(true).start();
-					winProc = p;
-					Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-						Process proc = winProc;
-						if (proc != null) {
-							proc.destroy();
-						}
-					}, "valkaw-pc-info-gpu-cleanup"));
-					try (BufferedReader r = new BufferedReader(
-							new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
-						String line;
-						while ((line = r.readLine()) != null) {
-							line = line.trim();
-							if (!line.isEmpty()) {
-								try {
-									WIN_BUSY.set(Integer.parseInt(line));
-								} catch (NumberFormatException ignored) {
-								}
-							}
-						}
-					}
-				} catch (Exception ignored) {
-				}
-			});
+		if (!IS_WINDOWS) {
+			return -1;
+		}
+		synchronized (WIN_LOCK) {
+			if (!winRunning) {
+				winRunning = true;
+				int gen = ++winGeneration;
+				Thread t = new Thread(() -> runWindowsGpuPoll(gen), "valkaw-pc-info-gpu");
+				t.setDaemon(true);
+				winThread = t;
+				t.start();
+			}
 		}
 		return WIN_BUSY.get();
 	}
 
-	@Override
-	public void onDisable() {
-		Process proc = winProc;
+	private static void runWindowsGpuPoll(int gen) {
+		Process p = null;
+		try {
+			// Max across engines mirrors Task Manager's overall GPU util; the sum over
+			// hundreds of engine counters overshoots and reads as a stuck constant.
+			p = new ProcessBuilder("powershell", "-NoProfile", "-Command",
+					"while($true){$s=(Get-Counter '\\GPU Engine(*)\\Utilization Percentage' -ErrorAction SilentlyContinue).CounterSamples;",
+					"$mx=$s | Measure-Object -Property CookedValue -Maximum;",
+					"if($mx -and $mx.Maximum -ne $null){[Console]::Out.WriteLine([math]::Round($mx.Maximum))}else{[Console]::Out.WriteLine('-1')};",
+					"[Console]::Out.Flush(); Start-Sleep -Seconds 1.5}")
+					.redirectErrorStream(true).start();
+			synchronized (WIN_LOCK) {
+				if (!winRunning || winGeneration != gen) {
+					p.destroyForcibly();
+					return;
+				}
+				winProc = p;
+			}
+			try (BufferedReader r = new BufferedReader(
+					new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+				String line;
+				while ((line = r.readLine()) != null) {
+					if (!winRunning || winGeneration != gen) {
+						break;
+					}
+					line = line.trim();
+					if (!line.isEmpty()) {
+						try {
+							WIN_BUSY.set(Integer.parseInt(line));
+						} catch (NumberFormatException ignored) {
+						}
+					}
+				}
+			}
+		} catch (Exception ignored) {
+		} finally {
+			if (p != null) {
+				p.destroy();
+			}
+			synchronized (WIN_LOCK) {
+				if (winGeneration == gen) {
+					if (winProc == p) {
+						winProc = null;
+					}
+					winThread = null;
+				}
+			}
+		}
+	}
+
+	private static void stopWindowsGpuPoll() {
+		Process proc;
+		Thread t;
+		synchronized (WIN_LOCK) {
+			winGeneration++;
+			winRunning = false;
+			proc = winProc;
+			winProc = null;
+			t = winThread;
+			winThread = null;
+		}
 		if (proc != null) {
 			proc.destroy();
 		}
-		winProc = null;
-		winStarted = false;
+		if (t != null) {
+			t.interrupt();
+		}
 		WIN_BUSY.set(-1);
+	}
+
+	@Override
+	public void onDisable() {
+		stopWindowsGpuPoll();
 	}
 
 	@Override

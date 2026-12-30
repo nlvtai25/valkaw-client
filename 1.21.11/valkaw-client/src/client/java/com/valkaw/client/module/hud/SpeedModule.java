@@ -34,20 +34,23 @@ public class SpeedModule extends HudModule {
 			speed = 0;
 			return;
 		}
+		double x = player.getX();
+		double y = player.getY();
+		double z = player.getZ();
 		if (!sampled) {
-			lastX = player.getX();
-			lastY = player.getY();
-			lastZ = player.getZ();
+			lastX = x;
+			lastY = y;
+			lastZ = z;
 			sampled = true;
 			return;
 		}
-		double delta = Math.sqrt(
-				(player.getX() - lastX) * (player.getX() - lastX)
-				+ (player.getY() - lastY) * (player.getY() - lastY)
-				+ (player.getZ() - lastZ) * (player.getZ() - lastZ));
-		lastX = player.getX();
-		lastY = player.getY();
-		lastZ = player.getZ();
+		double dx = x - lastX;
+		double dy = y - lastY;
+		double dz = z - lastZ;
+		double delta = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		lastX = x;
+		lastY = y;
+		lastZ = z;
 		speed = speed * 0.75 + delta * 20.0 * 0.25;
 	}
 

@@ -1,9 +1,19 @@
 package com.valkaw.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.valkaw.client.gui.ClientSettingsScreen;
+import com.valkaw.client.gui.CrosshairEditorScreen;
+import com.valkaw.client.gui.GlobalSettingsScreen;
+import com.valkaw.client.gui.HudEditorScreen;
+import com.valkaw.client.gui.ModuleOptionsScreen;
+import com.valkaw.client.gui.ValkawMainMenu;
 import com.valkaw.client.module.performance.MenuBackdropModule;
+import com.valkaw.client.module.utility.MonoFontModule;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -11,6 +21,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Replaces the dim behind in-world menus with the opacity the player picked. */
 @Mixin(Screen.class)
 public class ScreenBackdropMixin {
+	@Unique
+	private static boolean valkaw$isClientScreen(Screen screen) {
+		return screen instanceof ValkawMainMenu
+				|| screen instanceof ClientSettingsScreen
+				|| screen instanceof ModuleOptionsScreen
+				|| screen instanceof GlobalSettingsScreen
+				|| screen instanceof HudEditorScreen
+				|| screen instanceof CrosshairEditorScreen;
+	}
+
+	@WrapMethod(method = "renderWithTooltipAndSubtitles")
+	private void valkaw$clientFontScope(GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
+			Operation<Void> original) {
+		if (!valkaw$isClientScreen((Screen) (Object) this)) {
+			original.call(graphics, mouseX, mouseY, partialTick);
+			return;
+		}
+		MonoFontModule.enterClientScope();
+		try {
+			original.call(graphics, mouseX, mouseY, partialTick);
+		} finally {
+			MonoFontModule.exitClientScope();
+		}
+	}
+
 	@Inject(method = "renderTransparentBackground", at = @At("HEAD"), cancellable = true)
 	private void valkaw$menuBackdrop(GuiGraphics graphics, CallbackInfo ci) {
 		int percent = MenuBackdropModule.backdrop();

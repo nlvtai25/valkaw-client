@@ -91,12 +91,12 @@ public class ValkawMainMenu extends Screen
 
 	private int sideW()
 	{
-		return width < 620 ? 54 : 172;
+		return width < 620 ? 54 : 136;
 	}
 
 	private int itemH()
 	{
-		return height < 330 ? 30 : 36;
+		return height < 330 ? 28 : 32;
 	}
 
 	private int gap()
@@ -204,7 +204,10 @@ public class ValkawMainMenu extends Screen
 			float size = Math.max(0.9F, 0.9F + p[3] * 0.7F);
 			int rgb = p[3] > 0.75F ? 0x8E867C : 0xD8CDBB;
 			int alpha = (int) ((p[3] > 0.75F ? 0.4F : 0.5F) * 255F);
-			Ui.discAA(graphics, x, y, size, (alpha << 24) | rgb);
+			int px = Math.round(x);
+			int py = Math.round(y);
+			int d = size >= 1.35F ? 2 : 1;
+			graphics.fill(px, py, px + d, py + d, (alpha << 24) | rgb);
 		}
 	}
 
@@ -418,7 +421,7 @@ public class ValkawMainMenu extends Screen
 			return;
 		}
 
-		int w = Math.max(sideW(), 168);
+		int w = sideW();
 		accountX = x;
 		accountY = y;
 		accountW = w;

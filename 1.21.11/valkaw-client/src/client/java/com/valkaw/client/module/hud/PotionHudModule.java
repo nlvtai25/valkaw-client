@@ -25,6 +25,10 @@ public class PotionHudModule extends HudModule {
 	private static final Map<Long, String> VALUE_CACHE = new HashMap<>();
 
 	private boolean fancy;
+	/** Reusable per-frame row buffers shared by measure and draw passes. */
+	private final String[] names = new String[MAX_LINES];
+	private final String[] values = new String[MAX_LINES];
+	private final int[] nameWidths = new int[MAX_LINES];
 
 	public PotionHudModule() {
 		super("potions", "Potion HUD", 120, 34);
@@ -57,11 +61,11 @@ public class PotionHudModule extends HudModule {
 		int shown = Math.min(MAX_LINES, effects.size());
 		int lineH = fancy ? 22 : 11;
 		String header = Hud.label("Potion");
-		int boxW = 2 + Hud.width(font, header);
+		int headerW = Hud.width(font, header);
+		int boxW = 2 + headerW;
+		int sepW = fancy ? 0 : Hud.width(font, "|");
 		// Build each row once: the measure pass and the draw pass used to call
 		// label()/value() twice per effect, and value() formats the duration.
-		String[] names = new String[shown];
-		String[] values = new String[shown];
 		int index = 0;
 		for (MobEffectInstance effect : effects) {
 			if (index == shown) {
@@ -70,12 +74,13 @@ public class PotionHudModule extends HudModule {
 			names[index] = label(effect);
 			values[index] = value(effect);
 			int nameW = Hud.width(font, names[index]);
+			nameWidths[index] = nameW;
 			int valueW = Hud.width(font, values[index]);
 			// The simple row draws name, a 3px gap, the "|" glyph, a 3px gap, then the
 			// value, so the separator width and the right padding belong in the measure.
 			boxW = Math.max(boxW, fancy
 					? 20 + nameW + 6 + valueW
-					: 1 + nameW + 3 + Hud.width(font, "|") + 3 + valueW + 1);
+					: 1 + nameW + 3 + sepW + 3 + valueW + 1);
 			index++;
 		}
 		boxW = Math.max(boxW, 74);
@@ -83,7 +88,7 @@ public class PotionHudModule extends HudModule {
 		int boxH = 15 + shown * lineH;
 		graphics.fill(bx, y, bx + boxW, y + boxH, Hud.BG);
 		Hud.text(graphics, font, header, bx + 1, y + 2);
-		graphics.fill(bx + 1, y + 12, bx + 1 + Hud.width(font, header), y + 13, Hud.color());
+		graphics.fill(bx + 1, y + 12, bx + 1 + headerW, y + 13, Hud.color());
 
 		int line = 0;
 		for (MobEffectInstance effect : effects) {
@@ -94,14 +99,14 @@ public class PotionHudModule extends HudModule {
 			int textX = bx + 1;
 			if (fancy) {
 				Hud.text(graphics, font, names[line], bx + 21, lineY + 3);
-				Hud.text(graphics, font, values[line], bx + 21 + Hud.width(font, names[line]) + 4, lineY + 3);
+				Hud.text(graphics, font, values[line], bx + 21 + nameWidths[line] + 4, lineY + 3);
 				graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
 						Gui.getMobEffectSprite(effect.getEffect()), bx + 1, lineY, 18, 18);
 			} else {
 				Hud.text(graphics, font, names[line], textX, lineY);
-				int separator = textX + Hud.width(font, names[line]) + 3;
+				int separator = textX + nameWidths[line] + 3;
 				Hud.text(graphics, font, "|", separator, lineY);
-				Hud.text(graphics, font, values[line], separator + Hud.width(font, "|") + 3, lineY);
+				Hud.text(graphics, font, values[line], separator + sepW + 3, lineY);
 			}
 			line++;
 		}

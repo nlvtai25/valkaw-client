@@ -3,6 +3,7 @@ package com.valkaw.client.gui;
 import java.util.HashMap;
 import java.util.Map;
 import com.valkaw.client.module.Category;
+import com.valkaw.client.module.utility.MonoFontModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -54,6 +55,7 @@ public final class Ui {
 	/** fit() results; labels repeat every frame while a screen is open. */
 	private static final Map<String, String> FIT_CACHE = new HashMap<>();
 	private static Font cachedFont;
+	private static int cachedFontGen;
 	private static long lastFrame = System.nanoTime();
 	/** Per-radius corner inset table; round() used to sqrt() once per row per call. */
 	private static final int[][] INSETS = new int[65][];
@@ -386,19 +388,32 @@ public final class Ui {
 
 	// ---------------------------------------------------------------- text
 
+	private static void ensureCache(Font font) {
+		int gen = MonoFontModule.generation();
+		if (font != cachedFont || gen != cachedFontGen) {
+			WIDTHS.clear();
+			FIT_CACHE.clear();
+			cachedFont = font;
+			cachedFontGen = gen;
+		}
+	}
+
 	public static int width(Font font, String text) {
 		if (text == null || text.isEmpty()) {
 			return 0;
 		}
-		if (font != cachedFont) {
-			WIDTHS.clear();
-			cachedFont = font;
-		}
+		ensureCache(font);
 		Integer cached = WIDTHS.get(text);
 		if (cached != null) {
 			return cached;
 		}
-		int measured = font.width(text);
+		int measured;
+		MonoFontModule.enterClientScope();
+		try {
+			measured = font.width(text);
+		} finally {
+			MonoFontModule.exitClientScope();
+		}
 		if (WIDTHS.size() > 512) {
 			WIDTHS.clear();
 		}
@@ -408,7 +423,12 @@ public final class Ui {
 
 	public static void text(GuiGraphicsExtractor graphics, Font font, String text, int x, int y, int color) {
 		if (text != null && !text.isEmpty()) {
-			graphics.text(font, text, x, y, color, false);
+			MonoFontModule.enterClientScope();
+			try {
+				graphics.text(font, text, x, y, color, false);
+			} finally {
+				MonoFontModule.exitClientScope();
+			}
 		}
 	}
 
@@ -443,32 +463,38 @@ public final class Ui {
 		if (text == null || text.isEmpty()) {
 			return text == null ? "" : text;
 		}
-		if (font.width(text) <= maxWidth) {
-			return text;
-		}
-		String key = maxWidth + "|" + text;
-		String cached = FIT_CACHE.get(key);
-		if (cached != null) {
-			return cached;
-		}
-		// Measure directly on the font: width() would cache one throwaway entry per
-		// candidate length and clear the shared cache once it fills up.
-		int low = 0;
-		int high = text.length();
-		while (low < high) {
-			int mid = (low + high + 1) >>> 1;
-			if (font.width(text.substring(0, mid) + "...") <= maxWidth) {
-				low = mid;
-			} else {
-				high = mid - 1;
+		ensureCache(font);
+		MonoFontModule.enterClientScope();
+		try {
+			if (font.width(text) <= maxWidth) {
+				return text;
 			}
+			String key = maxWidth + "|" + text;
+			String cached = FIT_CACHE.get(key);
+			if (cached != null) {
+				return cached;
+			}
+			// Measure directly on the font: width() would cache one throwaway entry per
+			// candidate length and clear the shared cache once it fills up.
+			int low = 0;
+			int high = text.length();
+			while (low < high) {
+				int mid = (low + high + 1) >>> 1;
+				if (font.width(text.substring(0, mid) + "...") <= maxWidth) {
+					low = mid;
+				} else {
+					high = mid - 1;
+				}
+			}
+			String fitted = text.substring(0, Math.max(1, low)) + "...";
+			if (FIT_CACHE.size() > 512) {
+				FIT_CACHE.clear();
+			}
+			FIT_CACHE.put(key, fitted);
+			return fitted;
+		} finally {
+			MonoFontModule.exitClientScope();
 		}
-		String fitted = text.substring(0, Math.max(1, low)) + "...";
-		if (FIT_CACHE.size() > 512) {
-			FIT_CACHE.clear();
-		}
-		FIT_CACHE.put(key, fitted);
-		return fitted;
 	}
 
 	// ---------------------------------------------------------------- widgets

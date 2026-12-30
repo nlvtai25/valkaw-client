@@ -28,7 +28,10 @@
 		"LivingEntityRendererMixin",
 		"LivingEntityRenderStateMixin",
 		"AvatarRendererMixin",
-		"ScreenTooltipMixin"
+		"ScreenTooltipMixin",
+		"FontMixin",
+		"FontPreparedTextBuilderMixin",
+		"GuiTextRenderStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

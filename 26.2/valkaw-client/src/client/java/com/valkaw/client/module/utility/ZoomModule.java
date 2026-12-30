@@ -16,10 +16,15 @@ import org.lwjgl.glfw.GLFW;
  * (world join, config load) can never leave the game zoomed in.
  */
 public class ZoomModule extends Module {
-	/** Saved zoom point, restored on the next hold. */
-	private double zoomFov = 30.0;
+	private static final double MIN_ZOOM = 1.0;
+	private static final double MAX_ZOOM = 10.0;
+	private static final double MIN_FOV = 10.0;
+	private static final double MAX_FOV = 90.0;
+
+	/** Saved zoom multiplier (higher = closer/stronger zoom), restored on the next hold. */
+	private double zoomLevel = 3.0;
 	/** Scroll offset for the current hold only; 0 means "not scrolled yet". */
-	private double scrollFov;
+	private double scrollZoom;
 
 	public ZoomModule() {
 		super("zoom", "Zoom", Category.UTILITY);
@@ -33,12 +38,18 @@ public class ZoomModule extends Module {
 
 	public static float fovOverride() {
 		Module module = ModuleManager.get().byId("zoom");
-		return module instanceof ZoomModule zoom && zoom.holding() ? (float) zoom.activeFov() : -1.0F;
+		return module instanceof ZoomModule zoom && zoom.holding() ? zoom.targetFov() : -1.0F;
 	}
 
 	/** The scrolled value only lives while the key is held, so the saved point always wins. */
-	private double activeFov() {
-		return scrollFov > 0.0 ? scrollFov : zoomFov;
+	private double activeZoom() {
+		return scrollZoom > 0.0 ? scrollZoom : zoomLevel;
+	}
+
+	private float targetFov() {
+		double baseFov = Minecraft.getInstance().options.fov().get();
+		double fov = baseFov / Math.max(MIN_ZOOM, activeZoom());
+		return (float) Math.max(MIN_FOV, Math.min(MAX_FOV, fov));
 	}
 
 	private boolean holding() {
@@ -50,35 +61,40 @@ public class ZoomModule extends Module {
 	public void onTick() {
 		if (!holding()) {
 			// Release drops the scroll offset: the next zoom starts at the saved point.
-			scrollFov = 0.0;
+			scrollZoom = 0.0;
 			setEnabled(false);
 			ModuleManager.get().save();
 		}
 	}
 
-	/** Scroll while zooming changes the FOV for this hold only; consumes the wheel only while active. */
+	/** Scroll while zooming changes the zoom multiplier for this hold only; consumes the wheel only while active. */
 	public static boolean adjustScroll(double delta) {
 		Module module = ModuleManager.get().byId("zoom");
 		if (!(module instanceof ZoomModule zoom) || !zoom.holding()) {
 			return false;
 		}
-		double from = zoom.activeFov();
-		zoom.scrollFov = Math.max(10.0, Math.min(90.0, from - delta * 2.0));
+		double from = zoom.activeZoom();
+		zoom.scrollZoom = clampZoom(from + delta * 0.25);
 		return true;
 	}
 
+	private static double clampZoom(double value) {
+		return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+	}
+
 	public void cycleZoom() {
-		zoomFov = zoomFov <= 20 ? 30 : zoomFov <= 30 ? 45 : 20;
+		zoomLevel = zoomLevel < 2.5 ? 3.0 : zoomLevel < 4.5 ? 5.0 : 2.0;
 	}
 
 	@Override
 	public List<Setting> settings() {
 		return List.of(
-				Setting.slider("FOV", 10, 90, 0.1, () -> zoomFov,
-						value -> zoomFov = value, () -> String.format(java.util.Locale.ROOT, "%.1f FOV", zoomFov)),
-				Setting.text("FOV VALUE", () -> String.format(java.util.Locale.ROOT, "%.1f", zoomFov), value -> {
+				Setting.slider("ZOOM", MIN_ZOOM, MAX_ZOOM, 0.1, () -> zoomLevel,
+						value -> zoomLevel = clampZoom(value),
+						() -> String.format(java.util.Locale.ROOT, "%.1fx", zoomLevel)),
+				Setting.text("ZOOM VALUE", () -> String.format(java.util.Locale.ROOT, "%.1f", zoomLevel), value -> {
 					try {
-						zoomFov = Math.max(10.0, Math.min(90.0, Double.parseDouble(value.trim())));
+						zoomLevel = clampZoom(Double.parseDouble(value.trim().replace("x", "").replace("X", "")));
 					} catch (NumberFormatException ignored) {
 						// Keep the previous value.
 					}
@@ -87,7 +103,7 @@ public class ZoomModule extends Module {
 
 	@Override
 	public String option() {
-		return String.format(java.util.Locale.ROOT, "%.1f FOV", zoomFov);
+		return String.format(java.util.Locale.ROOT, "%.1fx", zoomLevel);
 	}
 
 	@Override
@@ -97,13 +113,17 @@ public class ZoomModule extends Module {
 
 	@Override
 	public void writeExtra(JsonObject json) {
-		json.addProperty("zoomFov", zoomFov);
+		json.addProperty("zoomLevel", zoomLevel);
 	}
 
 	@Override
 	public void readExtra(JsonObject json) {
-		if (json.has("zoomFov")) {
-			zoomFov = Math.max(10.0, Math.min(90.0, json.get("zoomFov").getAsDouble()));
+		if (json.has("zoomLevel")) {
+			zoomLevel = clampZoom(json.get("zoomLevel").getAsDouble());
+		} else if (json.has("zoomFov")) {
+			// Migrate legacy FOV-degree setting (lower FOV -> higher zoom).
+			double legacyFov = Math.max(MIN_FOV, Math.min(MAX_FOV, json.get("zoomFov").getAsDouble()));
+			zoomLevel = clampZoom(90.0 / legacyFov);
 		}
 	}
 }

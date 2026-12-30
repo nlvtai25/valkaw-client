@@ -94,12 +94,14 @@ public class ArmorHudModule extends HudModule {
 			h = 13 + bodyH;
 			drawItems(graphics, font, held, armor, dur, bx, y + 13, pairW);
 		} else {
-			int headerW = Hud.width(font, Hud.label("Armor")) + PAD;
+			String header = Hud.label("Armor");
+			int headerTextW = Hud.width(font, header);
+			int headerW = headerTextW + PAD;
 			w = Math.max(headerW, bodyW + PAD);
 			h = 15 + bodyH;
 			graphics.fill(bx, y, bx + w, y + h, Hud.BG);
-			Hud.text(graphics, font, Hud.label("Armor"), bx + 1, y + 2);
-			graphics.fill(bx + 1, y + 12, bx + 1 + Hud.width(font, Hud.label("Armor")), y + 13, Hud.color());
+			Hud.text(graphics, font, header, bx + 1, y + 2);
+			graphics.fill(bx + 1, y + 12, bx + 1 + headerTextW, y + 13, Hud.color());
 			drawItems(graphics, font, held, armor, dur, bx + 1, y + 15, pairW);
 		}
 	}

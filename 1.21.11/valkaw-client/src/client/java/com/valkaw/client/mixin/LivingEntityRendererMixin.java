@@ -24,10 +24,9 @@ public class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
 			at = @At("RETURN"))
 	private void valkaw$markHidden(LivingEntity entity, LivingEntityRenderState state, float tickDelta, CallbackInfo ci) {
-		Minecraft mc = Minecraft.getInstance();
-		boolean hide = ModuleManager.isOn("hideplayers")
-				&& entity instanceof Player
-				&& entity != mc.player;
+		boolean hide = entity instanceof Player
+				&& entity != Minecraft.getInstance().player
+				&& ModuleManager.isOn("hideplayers");
 		((LivingEntityRenderStateAccessor) state).valkaw$setHideBody(hide);
 		if (hide) {
 			state.outlineColor = 0;

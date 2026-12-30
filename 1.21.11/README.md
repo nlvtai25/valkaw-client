@@ -10,7 +10,7 @@ Source-only snapshot of the 1.21.11 client.
 | Mappings | Mojang official (via Loom) |
 | Gradle plugin | `net.fabricmc.fabric-loom-remap` 1.18-SNAPSHOT |
 | Java | 21 |
-| Source | `../valkaw-client` (main working tree) |
+| Source | `valkaw-client/` (symlinked from root `../valkaw-client` on Unix) |
 | Variants | `sodium` (OpenGL), `vulkan` (VulkanMod) |
 
 ## Layout
