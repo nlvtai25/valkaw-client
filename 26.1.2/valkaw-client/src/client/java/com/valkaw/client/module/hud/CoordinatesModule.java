@@ -8,6 +8,7 @@ import com.valkaw.client.module.Setting;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,10 +22,11 @@ import net.minecraft.world.level.biome.Biome;
 
 public class CoordinatesModule extends HudModule {
 	private static final Map<ResourceKey<Biome>, String> BIOME_NAMES = new HashMap<>();
+	private static String cachedLanguage;
 	private static ResourceKey<Level> cachedDimension;
 	private static String cachedDimensionName = "";
 	private static int cachedX, cachedY, cachedZ;
-	private static String cachedXyz = "";
+	private static String cachedXyz = null;
 	private static final String[] DIRECTION_NAMES = {
 		"SOUTH", "WEST", "NORTH", "EAST"
 	};
@@ -44,7 +46,7 @@ public class CoordinatesModule extends HudModule {
 		int bx = player.getBlockX();
 		int by = player.getBlockY();
 		int bz = player.getBlockZ();
-		if (bx != cachedX || by != cachedY || bz != cachedZ) {
+		if (cachedXyz == null || bx != cachedX || by != cachedY || bz != cachedZ) {
 			cachedX = bx;
 			cachedY = by;
 			cachedZ = bz;
@@ -54,6 +56,11 @@ public class CoordinatesModule extends HudModule {
 	}
 
 	public static String biome(LocalPlayer player) {
+		String lang = Minecraft.getInstance().getLanguageManager().getSelected();
+		if (!Objects.equals(lang, cachedLanguage)) {
+			cachedLanguage = lang;
+			BIOME_NAMES.clear();
+		}
 		Optional<ResourceKey<Biome>> key = player.level().getBiome(player.blockPosition()).unwrapKey();
 		if (key.isEmpty()) {
 			return "Unknown";

@@ -1,18 +1,17 @@
 package com.valkaw.client.module.utility;
 
+import com.google.gson.JsonObject;
+import com.valkaw.client.keybinds.Keybinds;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.ModuleManager;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Fullbright effect, toggled by its keybind (G) as a self-contained function,
- * independent of the module's manual on/off switch. The brightness is applied by
- * LightmapMixin via {@link #isActive()}.
+ * Fullbright effect, toggled via its keybind (G) or the module switch.
+ * The brightness is applied by LightmapMixin via {@link #isActive()}.
  */
 public class FullbrightModule extends Module {
-	private boolean bright;
-
 	public FullbrightModule() {
 		super("fullbright", "Fullbright", Category.UTILITY);
 		setKey(GLFW.GLFW_KEY_G);
@@ -23,29 +22,36 @@ public class FullbrightModule extends Module {
 		return true;
 	}
 
-	/** G toggles the brightness function directly; it never touches the enabled state. */
 	@Override
 	public void onKey() {
-		bright = !bright;
+		toggle();
+		ModuleManager.get().save();
+	}
+
+	@Override
+	public String status() {
+		return isEnabled() ? "ON" : "OFF";
 	}
 
 	/** Whether the fullbright function is currently active. */
 	public static boolean isActive() {
 		Module module = ModuleManager.get().byId("fullbright");
-		return module instanceof FullbrightModule fb && fb.bright;
+		return module instanceof FullbrightModule fb && fb.isEnabled();
 	}
 
 	@Override
-	public void writeExtra(com.google.gson.JsonObject json) {
-		super.writeExtra(json);
-		json.addProperty("bright", bright);
+	public void resetOptions() {
+		super.resetOptions();
+		setEnabled(false);
+		setKey(GLFW.GLFW_KEY_G);
+		Keybinds.apply(this);
 	}
 
 	@Override
-	public void readExtra(com.google.gson.JsonObject json) {
+	public void readExtra(JsonObject json) {
 		super.readExtra(json);
-		if (json.has("bright")) {
-			bright = json.get("bright").getAsBoolean();
+		if (!json.has("enabled") && json.has("bright")) {
+			setEnabled(json.get("bright").getAsBoolean());
 		}
 	}
 }

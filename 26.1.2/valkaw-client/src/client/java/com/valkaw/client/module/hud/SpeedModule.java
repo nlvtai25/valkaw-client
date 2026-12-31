@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.Level;
 
 public class SpeedModule extends HudModule {
 	private double speed;
@@ -13,6 +14,7 @@ public class SpeedModule extends HudModule {
 	private double lastY;
 	private double lastZ;
 	private boolean sampled;
+	private Level lastLevel;
 	private int cachedScaled = -1;
 	private String cachedValue = "";
 
@@ -24,6 +26,7 @@ public class SpeedModule extends HudModule {
 	public void onEnable() {
 		sampled = false;
 		speed = 0;
+		lastLevel = null;
 	}
 
 	@Override
@@ -32,15 +35,19 @@ public class SpeedModule extends HudModule {
 		if (player == null) {
 			sampled = false;
 			speed = 0;
+			lastLevel = null;
 			return;
 		}
+		Level level = player.level();
 		double x = player.getX();
 		double y = player.getY();
 		double z = player.getZ();
-		if (!sampled) {
+		if (!sampled || level != lastLevel) {
+			lastLevel = level;
 			lastX = x;
 			lastY = y;
 			lastZ = z;
+			speed = 0;
 			sampled = true;
 			return;
 		}
@@ -51,6 +58,10 @@ public class SpeedModule extends HudModule {
 		lastX = x;
 		lastY = y;
 		lastZ = z;
+		if (delta > 8.0) {
+			speed = 0;
+			return;
+		}
 		speed = speed * 0.75 + delta * 20.0 * 0.25;
 	}
 

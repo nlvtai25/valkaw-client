@@ -17,6 +17,7 @@ public class ParticlesModule extends Module {
 		ParticleStatus[] values = ParticleStatus.values();
 		ParticleStatus current = mc.options.particles().get();
 		mc.options.particles().set(values[(current.ordinal() + 1) % values.length]);
+		mc.options.save();
 	}
 
 	@Override

@@ -151,6 +151,8 @@ public abstract class HudModule extends Module {
 		{
 			return false;
 		}
+		int prevX = x;
+		int prevY = y;
 		if (linkSide == Link.RIGHT)
 		{
 			x = parent.x() + parent.editorWidth();
@@ -165,7 +167,7 @@ public abstract class HudModule extends Module {
 			x = parent.x();
 			y = parent.y() - editorHeight();
 		}
-		return true;
+		return x != prevX || y != prevY;
 	}
 
 	/** The element this one is attached to, or null when the chain is broken. */
@@ -176,8 +178,9 @@ public abstract class HudModule extends Module {
 			return null;
 		}
 		// A mutual link would make both elements chase each other every frame.
+		int maxDepth = Math.max(8, ModuleManager.get().hudModules().size());
 		HudModule walk = parent;
-		for (int depth = 0; walk != null && depth < 8; depth++)
+		for (int depth = 0; walk != null && depth < maxDepth; depth++)
 		{
 			if (walk == this)
 			{

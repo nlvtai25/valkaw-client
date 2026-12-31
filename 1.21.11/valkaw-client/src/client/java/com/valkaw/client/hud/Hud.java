@@ -9,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 /** Shared HUD drawing primitives (sci-fi chips, no per-frame component allocation). */
 public final class Hud {
@@ -235,18 +236,22 @@ public final class Hud {
 	private static Component component(String text) {
 		MutableComponent root = Component.empty();
 		StringBuilder part = new StringBuilder();
-		ChatFormatting current = null;
+		Style current = Style.EMPTY;
 		boolean any = false;
 		for (int i = 0; i < text.length(); i++) {
 			char c = text.charAt(i);
 			if ((c == '&' || c == '§') && i + 1 < text.length()) {
-				if (part.length() > 0) {
-					root.append(styled(part.toString(), current));
-					part.setLength(0);
-					any = true;
+				ChatFormatting format = ChatFormatting.getByCode(Character.toLowerCase(text.charAt(i + 1)));
+				if (format != null) {
+					if (part.length() > 0) {
+						root.append(styled(part.toString(), current));
+						part.setLength(0);
+						any = true;
+					}
+					current = format == ChatFormatting.RESET ? Style.EMPTY : current.applyFormat(format);
+					i++;
+					continue;
 				}
-				current = ChatFormatting.getByCode(Character.toLowerCase(text.charAt(++i)));
-				continue;
 			}
 			part.append(c);
 		}
@@ -260,10 +265,10 @@ public final class Hud {
 		return root;
 	}
 
-	private static MutableComponent styled(String text, ChatFormatting formatting) {
+	private static MutableComponent styled(String text, Style style) {
 		MutableComponent component = Component.literal(text);
-		if (formatting != null) {
-			component.withStyle(formatting);
+		if (!style.isEmpty()) {
+			component.withStyle(style);
 		}
 		return component;
 	}

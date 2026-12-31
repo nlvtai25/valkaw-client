@@ -58,6 +58,11 @@ public class ZoomModule extends Module {
 	}
 
 	@Override
+	public void onDisable() {
+		scrollZoom = 0.0;
+	}
+
+	@Override
 	public void onTick() {
 		if (!holding()) {
 			// Release drops the scroll offset: the next zoom starts at the saved point.

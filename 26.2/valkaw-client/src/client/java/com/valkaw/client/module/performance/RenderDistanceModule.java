@@ -24,6 +24,7 @@ public class RenderDistanceModule extends Module {
 			}
 		}
 		mc.options.renderDistance().set(next);
+		mc.options.save();
 	}
 
 	@Override

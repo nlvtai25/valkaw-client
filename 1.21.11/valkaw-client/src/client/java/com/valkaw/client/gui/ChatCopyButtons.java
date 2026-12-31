@@ -23,7 +23,7 @@ public final class ChatCopyButtons {
 	private static final int HEIGHT = 9;
 	private static final List<Entry> ENTRIES = new ArrayList<>();
 	/** Prefix added by the Chat Timestamps module, dropped from the copied text. */
-	private static final Pattern STAMP = Pattern.compile("^(?:[&§].)*\\[\\d{1,2}:\\d{2}(:\\d{2})?(\\s?[AP]M)?\\]\\s?");
+	private static final Pattern STAMP = Pattern.compile("^(?:[&§]#[0-9A-Fa-f]{6}|[&§].)*\\[\\d{1,2}:\\d{2}(:\\d{2})?(\\s?[AP]M)?\\](?:[&§][rR])?\\s?(?:[&§][rR])?");
 	/** Legacy formatting codes stripped only when checking whether a line is effectively blank. */
 	private static final Pattern CODES = Pattern.compile("[&§][0-9a-fA-Fk-oK-OrR]");
 	/** Color value to legacy code, so a copied line keeps the colors the server sent. */

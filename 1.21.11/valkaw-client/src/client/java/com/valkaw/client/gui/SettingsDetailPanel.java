@@ -99,6 +99,7 @@ final class SettingsDetailPanel {
 	void openModule(Module m) {
 		commitEdit();
 		cancelBindings();
+		toggleAnims.clear();
 		module = m;
 		globalMode = false;
 		scroll = scrollTarget = 0;
@@ -117,6 +118,7 @@ final class SettingsDetailPanel {
 	void openGlobal() {
 		commitEdit();
 		cancelBindings();
+		atEntries.clear();
 		module = null;
 		globalMode = true;
 		scroll = scrollTarget = 0;
@@ -748,27 +750,38 @@ final class SettingsDetailPanel {
 		// Header actions
 		if (!globalMode && over(mx, my, backX, backY, backW, backH)) {
 			commitEdit();
+			cancelBindings();
 			host.click();
 			host.backToGrid();
 			return true;
 		}
 		if (over(mx, my, closeX, closeY, closeW, closeH)) {
 			commitEdit();
+			cancelBindings();
 			return false; // let ClientSettingsScreen close
 		}
 		if (over(mx, my, resetX, resetY, resetW, resetH)) {
 			commitEdit();
+			cancelBindings();
+			toggleAnims.clear();
 			host.click();
 			if (globalMode) {
 				ModuleManager.get().resetGlobalStyle();
 			} else if (module != null) {
 				module.resetOptions();
+				if (module instanceof AutoTextModule at) {
+					atEntries = new ArrayList<>();
+					for (AutoTextModule.Entry entry : at.entries()) {
+						atEntries.add(new AutoTextModule.Entry(entry.text, entry.key, entry.mods));
+					}
+				}
 				ModuleManager.get().save();
 			}
 			return true;
 		}
 		if (toggleShown && over(mx, my, toggleX - 2, toggleY - 2, 28, 16)) {
 			commitEdit();
+			cancelBindings();
 			module.toggle();
 			ModuleManager.get().save();
 			host.click();
@@ -780,7 +793,9 @@ final class SettingsDetailPanel {
 		commitEdit();
 
 		if (my < gTop || my >= gTop + gH || mx < mX || mx >= mX + mW) {
-			return prevEdit != null;
+			boolean hadBind = bindingModuleKey || atBinding >= 0;
+			cancelBindings();
+			return prevEdit != null || hadBind;
 		}
 
 		buildLayout(host);
@@ -790,8 +805,15 @@ final class SettingsDetailPanel {
 			if (my < y || my >= y + row.h()) {
 				continue;
 			}
+			if (row.kind() != Kind.KEYBIND) {
+				bindingModuleKey = false;
+			}
+			if (row.kind() != Kind.AT_ENTRY) {
+				atBinding = -1;
+			}
 			return clickRow(font, host, i, row, mX, y, mW, mx, my);
 		}
+		cancelBindings();
 		return true;
 	}
 
@@ -971,6 +993,7 @@ final class SettingsDetailPanel {
 				return true;
 			}
 			case AT_ADD -> {
+				atBinding = -1;
 				atEntries.add(0, new AutoTextModule.Entry());
 				applyAt();
 				beginEdit("at:0", "", AutoTextModule.MAX_TEXT_LENGTH, val -> {
@@ -987,13 +1010,18 @@ final class SettingsDetailPanel {
 				int ei = row.atIndex();
 				AutoTextModule.Entry entry = atEntries.get(ei);
 				if (over(mx, my, x + w - 20, y + 5, 16, 16)) {
+					if (atBinding == ei) {
+						atBinding = -1;
+					} else if (ei < atBinding) {
+						atBinding--;
+					}
 					atEntries.remove(ei);
 					applyAt();
 					ModuleManager.get().save();
 					host.click();
 					return true;
 				}
-				String key = atKeyLabel(host, entry);
+				String key = atBinding == ei ? "PRESS..." : atKeyLabel(host, entry);
 				int kw = Math.max(38, Ui.width(font, key) + 14);
 				int kx = x + w - 26 - kw;
 				if (over(mx, my, kx, y + 5, kw, 16)) {
@@ -1001,6 +1029,7 @@ final class SettingsDetailPanel {
 					host.click();
 					return true;
 				}
+				atBinding = -1;
 				beginEdit("at:" + ei, entry.text, AutoTextModule.MAX_TEXT_LENGTH, val -> {
 					if (ei < atEntries.size()) {
 						atEntries.get(ei).text = val;
@@ -1048,13 +1077,13 @@ final class SettingsDetailPanel {
 		return false;
 	}
 
-	boolean mouseScrolled(double scrollY) {
-		float max = Math.max(0, contentH - 260);
-		if (contentH > 0) {
-			scrollTarget = Math.max(0, Math.min(max + 200, scrollTarget - (float) scrollY * 26.0F));
-			return true;
+	boolean mouseScrolled(double scrollY, int gH) {
+		float max = Math.max(0, contentH - gH);
+		if (max <= 0) {
+			return false;
 		}
-		return false;
+		scrollTarget = Math.max(0, Math.min(max, scrollTarget - (float) scrollY * 26.0F));
+		return true;
 	}
 
 	boolean keyPressed(KeyEvent event, Host host) {

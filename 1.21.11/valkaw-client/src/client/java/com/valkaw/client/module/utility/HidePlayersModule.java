@@ -17,6 +17,13 @@ public class HidePlayersModule extends Module {
 		setKey(GLFW.GLFW_KEY_H);
 	}
 
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		setKey(GLFW.GLFW_KEY_H);
+		Keybinds.apply(this);
+	}
+
 	/** Show an action-bar confirmation when toggled via its keybind. */
 	@Override
 	public void toggle() {

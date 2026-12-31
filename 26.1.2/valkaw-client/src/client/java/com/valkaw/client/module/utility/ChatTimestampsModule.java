@@ -7,10 +7,11 @@ import com.valkaw.client.module.Setting;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 public class ChatTimestampsModule extends Module {
 	private static final DateTimeFormatter H24 = DateTimeFormatter.ofPattern("HH:mm");
-	private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("hh:mm a");
+	private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
 	private boolean hour12;
 
 	public ChatTimestampsModule() {
@@ -40,6 +41,12 @@ public class ChatTimestampsModule extends Module {
 	@Override
 	public void cycleOption() {
 		hour12 = !hour12;
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		hour12 = false;
 	}
 
 	@Override

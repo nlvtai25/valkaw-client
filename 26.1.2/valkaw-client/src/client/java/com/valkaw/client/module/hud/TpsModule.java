@@ -7,9 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.Level;
 
 /** Samples the client world game-time to estimate server ticks per second. */
 public class TpsModule extends HudModule {
+	private Level lastLevel;
 	private long lastSample;
 	private long lastTick;
 	private double tps = 20.0;
@@ -24,14 +26,19 @@ public class TpsModule extends HudModule {
 	public void render(GuiGraphicsExtractor graphics, Font font) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) {
+			lastLevel = null;
 			lastSample = 0;
+			lastTick = 0;
+			tps = 20.0;
+			text = "20.0";
 			w = 0;
 			h = 0;
 			return;
 		}
 		long now = System.currentTimeMillis();
 		long tick = level.getGameTime();
-		if (lastSample == 0 || tick < lastTick) {
+		if (level != lastLevel || lastSample == 0 || tick < lastTick) {
+			lastLevel = level;
 			lastSample = now;
 			lastTick = tick;
 		} else if (now - lastSample >= 500L) {

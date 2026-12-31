@@ -238,6 +238,9 @@ public final class ChatSymbolPanel {
 
 		int gx = px + PAD + 2;
 		int gy = py + HEADER + PAD;
+		if (mouseX < gx || mouseY < gy) {
+			return true;
+		}
 		int col = (int) ((mouseX - gx) / CELL);
 		int row = (int) ((mouseY - gy) / CELL);
 		if (col < 0 || col >= COLS || row < 0 || row >= ROWS) {
@@ -245,7 +248,10 @@ public final class ChatSymbolPanel {
 		}
 		if (colorTab) {
 			if (row < COLOR_ROWS) {
-				screen.insertText(COLOR_CODES[row * COLS + col], false);
+				int index = row * COLS + col;
+				if (index >= 0 && index < COLOR_CODES.length) {
+					screen.insertText(COLOR_CODES[index], false);
+				}
 			} else if (row - COLOR_ROWS < FORMATS.length) {
 				screen.insertText(FORMAT_CODES[row - COLOR_ROWS], false);
 			}

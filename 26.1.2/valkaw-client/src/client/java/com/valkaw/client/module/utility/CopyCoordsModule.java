@@ -1,5 +1,6 @@
 package com.valkaw.client.module.utility;
 
+import com.valkaw.client.keybinds.Keybinds;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.hud.CoordinatesModule;
@@ -13,6 +14,13 @@ public class CopyCoordsModule extends Module {
 	public CopyCoordsModule() {
 		super("copy-coords", "Copy Coordinates", Category.UTILITY);
 		setKey(GLFW.GLFW_KEY_F7);
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		setKey(GLFW.GLFW_KEY_F7);
+		Keybinds.apply(this);
 	}
 
 	@Override

@@ -3,9 +3,10 @@ package com.valkaw.client.module.utility;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.InputConstants;
 
 public class ToggleSneakModule extends Module {
+	private boolean holdingShift;
+
 	public ToggleSneakModule() {
 		super("toggle-sneak", "Toggle Sneak", Category.UTILITY);
 	}
@@ -13,14 +14,23 @@ public class ToggleSneakModule extends Module {
 	@Override
 	public void onTick() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null) {
+		if (mc.player == null || mc.gui.screen() != null) {
+			if (holdingShift && mc.options != null) {
+				mc.options.keyShift.setDown(false);
+				holdingShift = false;
+			}
 			return;
 		}
 		mc.options.keyShift.setDown(true);
+		holdingShift = true;
 	}
 
 	@Override
 	public void onDisable() {
-		Minecraft.getInstance().options.keyShift.setDown(false);
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.options != null) {
+			mc.options.keyShift.setDown(false);
+		}
+		holdingShift = false;
 	}
 }

@@ -42,6 +42,12 @@ public class MenuBackdropModule extends Module {
 	}
 
 	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		opacity = 75;
+	}
+
+	@Override
 	public void writeExtra(JsonObject json) {
 		super.writeExtra(json);
 		json.addProperty("opacity", opacity);

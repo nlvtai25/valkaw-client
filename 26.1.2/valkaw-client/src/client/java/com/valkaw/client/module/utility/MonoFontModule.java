@@ -439,6 +439,13 @@ public class MonoFontModule extends Module {
 	}
 
 	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		scope = Scope.ALL;
+		syncState();
+	}
+
+	@Override
 	public void writeExtra(JsonObject json) {
 		json.addProperty("scope", scope.name());
 	}

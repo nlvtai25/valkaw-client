@@ -21,7 +21,7 @@ public class KeystrokesModule extends HudModule {
 
 	@Override
 	protected int previewHeight() {
-		return 60;
+		return 50;
 	}
 
 	@Override
@@ -29,7 +29,7 @@ public class KeystrokesModule extends HudModule {
 		Options options = Minecraft.getInstance().options;
 		int bx = Hud.plateX(x);
 		w = 46;
-		h = 60;
+		h = 50;
 		Hud.key(graphics, font, bx + 16, y + 3, 14, "W", options.keyUp.isDown());
 		Hud.key(graphics, font, bx, y + 15, 14, "A", options.keyLeft.isDown());
 		Hud.key(graphics, font, bx + 16, y + 15, 14, "S", options.keyDown.isDown());

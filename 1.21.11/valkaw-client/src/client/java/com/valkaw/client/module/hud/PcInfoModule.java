@@ -254,6 +254,7 @@ public class PcInfoModule extends HudModule {
 						winProc = null;
 					}
 					winThread = null;
+					winRunning = false;
 				}
 			}
 		}
@@ -288,8 +289,18 @@ public class PcInfoModule extends HudModule {
 	public List<Setting> settings() {
 		return List.of(
 				Setting.choice("LAYOUT", () -> layout.name(), () -> layout = layout.next()),
-				Setting.choice("RAM", () -> ramPercent ? "PERCENT" : "USED/ALLOC",
-						() -> ramPercent = !ramPercent));
+				Setting.choice("RAM", () -> ramPercent ? "PERCENT" : "USED/ALLOC", () -> {
+					ramPercent = !ramPercent;
+					lastSample = 0;
+				}));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		layout = Layout.VERTICAL;
+		ramPercent = false;
+		lastSample = 0;
 	}
 
 	@Override

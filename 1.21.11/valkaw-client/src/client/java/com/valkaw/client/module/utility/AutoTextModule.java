@@ -84,12 +84,36 @@ public class AutoTextModule extends Module {
 		}
 		for (int i = 0; i < entries.size(); i++) {
 			Entry entry = entries.get(i);
+			if (entry.mods == 0) {
+				continue;
+			}
 			boolean down = isDown(entry);
 			if (down && !held[i]) {
 				send(mc, entry.text);
 			}
 			held[i] = down;
 		}
+		for (int i = 0; i < entries.size(); i++) {
+			Entry entry = entries.get(i);
+			if (entry.mods != 0) {
+				continue;
+			}
+			boolean down = isDown(entry);
+			if (down && !held[i] && !hasActiveModEntry(entry.key)) {
+				send(mc, entry.text);
+			}
+			held[i] = down;
+		}
+	}
+
+	private boolean hasActiveModEntry(int key) {
+		for (int i = 0; i < entries.size(); i++) {
+			Entry other = entries.get(i);
+			if (other.mods != 0 && other.key == key && held[i]) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean isDown(Entry entry) {
@@ -120,10 +144,20 @@ public class AutoTextModule extends Module {
 			return;
 		}
 		if (text.startsWith("/")) {
-			mc.player.connection.sendCommand(text.substring(1));
+			String cmd = text.substring(1).trim();
+			if (!cmd.isEmpty()) {
+				mc.player.connection.sendCommand(cmd);
+			}
 		} else {
 			mc.player.connection.sendChat(text);
 		}
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		entries.clear();
+		held = new boolean[8];
 	}
 
 	@Override
@@ -150,6 +184,9 @@ public class AutoTextModule extends Module {
 		for (JsonElement element : array) {
 			if (entries.size() >= MAX_ENTRIES) {
 				break;
+			}
+			if (!element.isJsonObject()) {
+				continue;
 			}
 			JsonObject obj = element.getAsJsonObject();
 			Entry entry = new Entry();

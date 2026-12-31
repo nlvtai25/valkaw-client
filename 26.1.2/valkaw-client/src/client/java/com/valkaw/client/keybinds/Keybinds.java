@@ -52,27 +52,27 @@ public final class Keybinds {
 		{
 			return false;
 		}
+		Minecraft minecraft = Minecraft.getInstance();
 		KeyMapping mapping = MAPPINGS.get(module.id());
-		int key = -1;
 		if (mapping != null)
 		{
-			int bound = KeyMappingHelper.getBoundKeyOf(mapping).getValue();
-			if (bound >= 0)
+			InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(mapping);
+			if (boundKey == InputConstants.UNKNOWN)
 			{
-				key = bound;
+				return false;
 			}
+			if (boundKey.getType() == InputConstants.Type.MOUSE)
+			{
+				return minecraft.screen == null && mapping.isDown();
+			}
+			return minecraft.screen == null
+					&& InputConstants.isKeyDown(minecraft.getWindow(), boundKey.getValue());
 		}
-		if (key < 0)
-		{
-			// No usable vanilla binding (e.g. never saved to options.txt): fall
-			// back to the module's own key so the toggle always works.
-			key = module.key();
-		}
+		int key = module.key();
 		if (key < 0)
 		{
 			return false;
 		}
-		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.screen == null
 				&& InputConstants.isKeyDown(minecraft.getWindow(), key);
 	}
@@ -101,7 +101,12 @@ public final class Keybinds {
 				continue;
 			}
 			KeyMapping mapping = entry.getValue();
-			int bound = KeyMappingHelper.getBoundKeyOf(mapping).getValue();
+			InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(mapping);
+			if (boundKey.getType() == InputConstants.Type.MOUSE)
+			{
+				continue;
+			}
+			int bound = boundKey.getValue();
 			int key = module.key();
 			Integer last = LAST.get(module.id());
 			if (last == null)
@@ -130,13 +135,21 @@ public final class Keybinds {
 				continue;
 			}
 			// The vanilla side moved (player edited Controls): adopt it on the module.
-			// Never adopt an invalid (negative) bound: UNKNOWN(-1) from a reset mapping
-			// would be written into the module key and permanently disable the toggle.
+			if (boundKey == InputConstants.UNKNOWN)
+			{
+				if (last > 0)
+				{
+					module.setKey(-1);
+					changed = true;
+				}
+				LAST.put(module.id(), -1);
+				continue;
+			}
 			if (bound > 0)
 			{
 				module.setKey(bound);
+				changed = true;
 			}
-			changed = true;
 			LAST.put(module.id(), bound);
 		}
 		if (changed)

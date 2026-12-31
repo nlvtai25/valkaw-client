@@ -53,12 +53,27 @@ public final class Keybinds {
 			return false;
 		}
 		KeyMapping mapping = MAPPINGS.get(module.id());
-		int key = mapping != null ? KeyBindingHelper.getBoundKeyOf(mapping).getValue() : module.key();
+		Minecraft minecraft = Minecraft.getInstance();
+		if (mapping != null)
+		{
+			InputConstants.Key boundKey = KeyBindingHelper.getBoundKeyOf(mapping);
+			if (boundKey == InputConstants.UNKNOWN)
+			{
+				return false;
+			}
+			if (boundKey.getType() == InputConstants.Type.MOUSE)
+			{
+				return minecraft.screen == null && mapping.isDown();
+			}
+			int bound = boundKey.getValue();
+			return bound >= 0 && minecraft.screen == null
+					&& InputConstants.isKeyDown(minecraft.getWindow(), bound);
+		}
+		int key = module.key();
 		if (key < 0)
 		{
 			return false;
 		}
-		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.screen == null
 				&& InputConstants.isKeyDown(minecraft.getWindow(), key);
 	}
@@ -87,14 +102,16 @@ public final class Keybinds {
 				continue;
 			}
 			KeyMapping mapping = entry.getValue();
-			int bound = KeyBindingHelper.getBoundKeyOf(mapping).getValue();
+			InputConstants.Key boundKey = KeyBindingHelper.getBoundKeyOf(mapping);
+			if (boundKey.getType() == InputConstants.Type.MOUSE)
+			{
+				continue;
+			}
+			int bound = boundKey.getValue();
 			int key = module.key();
 			Integer last = LAST.get(module.id());
 			if (last == null)
 			{
-				// First sight: trusted the live vanilla binding, which may have
-				// loaded a different key from options.txt than the module's own
-				// config; align both sides on it.
 				if (bound > 0 && key != bound)
 				{
 					module.setKey(bound);
@@ -110,19 +127,25 @@ public final class Keybinds {
 			}
 			if (bound == last)
 			{
-				// The module side moved (our binding screen): push it to the vanilla mapping.
 				mapping.setKey(key < 0 ? InputConstants.UNKNOWN : InputConstants.Type.KEYSYM.getOrCreate(key));
 				LAST.put(module.id(), key);
 				continue;
 			}
-			// The vanilla side moved (player edited Controls): adopt it on the module.
-			// Never adopt an invalid (negative) bound: UNKNOWN(-1) from a reset mapping
-			// would be written into the module key and permanently disable the toggle.
+			if (boundKey == InputConstants.UNKNOWN)
+			{
+				if (last > 0)
+				{
+					module.setKey(-1);
+					changed = true;
+				}
+				LAST.put(module.id(), -1);
+				continue;
+			}
 			if (bound > 0)
 			{
 				module.setKey(bound);
+				changed = true;
 			}
-			changed = true;
 			LAST.put(module.id(), bound);
 		}
 		if (changed)

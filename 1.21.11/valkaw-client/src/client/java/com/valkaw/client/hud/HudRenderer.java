@@ -37,7 +37,8 @@ public final class HudRenderer {
 		}
 		// Children need the final position of their parent, so resolve until a
 		// pass stops moving anything (a broken or absent link ends the chain).
-		for (int pass = 0; pass < 4; pass++)
+		int maxPasses = Math.max(4, modules.size());
+		for (int pass = 0; pass < maxPasses; pass++)
 		{
 			boolean moved = false;
 			for (HudModule module : modules)

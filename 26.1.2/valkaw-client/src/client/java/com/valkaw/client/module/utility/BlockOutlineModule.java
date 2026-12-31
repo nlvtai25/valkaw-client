@@ -48,7 +48,7 @@ public class BlockOutlineModule extends Module {
 	public void readExtra(JsonObject json) {
 		super.readExtra(json);
 		if (json.has("thickness")) {
-			thickness = json.get("thickness").getAsFloat();
+			thickness = Math.max(1.0F, Math.min(6.0F, json.get("thickness").getAsFloat()));
 		}
 	}
 }

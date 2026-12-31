@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.Setting;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -66,6 +67,13 @@ public class CrosshairModule extends Module {
 		super.resetOptions();
 		pattern = Pattern.CROSS;
 		custom = false;
+		clearPixels();
+	}
+
+	private void clearPixels() {
+		for (boolean[] row : pixels) {
+			Arrays.fill(row, false);
+		}
 	}
 
 	public boolean custom() {
@@ -175,6 +183,7 @@ public class CrosshairModule extends Module {
 			custom = json.get("custom").getAsBoolean();
 		}
 		if (json.has("pixels")) {
+			clearPixels();
 			JsonArray rows = json.getAsJsonArray("pixels");
 			for (int y = 0; y < Math.min(GRID, rows.size()); y++) {
 				JsonElement row = rows.get(y);

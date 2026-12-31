@@ -5,6 +5,7 @@ import com.valkaw.client.hud.Hud;
 import com.valkaw.client.module.HudModule;
 import com.valkaw.client.module.Layout;
 import com.valkaw.client.module.Setting;
+import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -61,21 +62,31 @@ public class TimeModule extends HudModule {
 	}
 
 	private void setDayPattern(String pattern) {
+		if (pattern == null || pattern.isBlank()) {
+			return;
+		}
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+			LocalDateTime.now().format(formatter);
 			dayPattern = pattern;
 			dayFormatter = formatter;
-		} catch (IllegalArgumentException ignored) {
+			lastClock = 0;
+		} catch (IllegalArgumentException | DateTimeException ignored) {
 			// Keep the previous valid pattern.
 		}
 	}
 
 	private void setTimePattern(String pattern) {
+		if (pattern == null || pattern.isBlank()) {
+			return;
+		}
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+			LocalDateTime.now().format(formatter);
 			timePattern = pattern;
 			timeFormatter = formatter;
-		} catch (IllegalArgumentException ignored) {
+			lastClock = 0;
+		} catch (IllegalArgumentException | DateTimeException ignored) {
 			// Keep the previous valid pattern.
 		}
 	}
@@ -101,6 +112,17 @@ public class TimeModule extends HudModule {
 			}
 		}
 		return presets[0];
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		layout = Layout.VERTICAL;
+		dayPattern = DEFAULT_DAY;
+		timePattern = DEFAULT_TIME;
+		dayFormatter = DateTimeFormatter.ofPattern(DEFAULT_DAY);
+		timeFormatter = DateTimeFormatter.ofPattern(DEFAULT_TIME);
+		lastClock = 0;
 	}
 
 	@Override

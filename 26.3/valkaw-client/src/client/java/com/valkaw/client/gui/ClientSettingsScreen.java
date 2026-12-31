@@ -803,6 +803,10 @@ public class ClientSettingsScreen extends Screen
 		{
 			if (over(mx, my, sX + 5, rowY(index), sW - 10, NAV_ROW_H))
 			{
+				if (selectedModule != null || showGlobal)
+				{
+					detail.flushBeforeClose();
+				}
 				showGlobal = false;
 				selectedModule = null;
 				tab = index == 0 ? null : TABS[index - 1];
@@ -1013,7 +1017,7 @@ public class ClientSettingsScreen extends Screen
 	{
 		if ((selectedModule != null || showGlobal) && mouseX >= mX && mouseX <= mX + mW + 10 && mouseY >= gTop && mouseY <= gTop + gH)
 		{
-			return detail.mouseScrolled(scrollY);
+			return detail.mouseScrolled(scrollY, gH);
 		}
 		if (!showGlobal && mouseX >= mX && mouseX <= mX + mW + 10 && mouseY >= gTop && mouseY <= gTop + gH)
 		{

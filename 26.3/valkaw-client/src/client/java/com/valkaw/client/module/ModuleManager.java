@@ -292,6 +292,7 @@ public final class ModuleManager {
 		for (HudModule module : hudModules()) {
 			module.resetPosition();
 		}
+		com.valkaw.client.hud.HudRenderer.markDirty();
 		save();
 	}
 

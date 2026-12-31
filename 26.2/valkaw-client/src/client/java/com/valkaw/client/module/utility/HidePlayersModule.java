@@ -27,4 +27,11 @@ public class HidePlayersModule extends Module {
 			Minecraft.getInstance().gui.hud.setOverlayMessage(Component.literal(text), false);
 		}
 	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		setKey(GLFW.GLFW_KEY_H);
+		Keybinds.apply(this);
+	}
 }

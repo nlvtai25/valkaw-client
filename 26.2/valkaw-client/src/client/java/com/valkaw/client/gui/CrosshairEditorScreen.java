@@ -41,11 +41,12 @@ public class CrosshairEditorScreen extends Screen {
 		winH = Math.min(340, height - 20);
 		winX = (width - winW) / 2;
 		winY = (height - winH) / 2;
-		cell = Math.max(9, Math.min(16, (winH - 130) / CrosshairModule.GRID));
 		gridX = winX + 22;
 		gridY = winY + 68;
-		previewX = gridX + CrosshairModule.GRID * cell + 28;
 		footerY = winY + winH - 34;
+		int maxGridH = (footerY - 12) - 6 - gridY;
+		cell = Math.max(5, Math.min(16, maxGridH / CrosshairModule.GRID));
+		previewX = gridX + CrosshairModule.GRID * cell + 28;
 	}
 
 	@Override
@@ -142,8 +143,9 @@ public class CrosshairEditorScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x();
 		double my = event.y();
+		int button = event.button();
 
-		if (my >= footerY - 6 && my < footerY + 12) {
+		if (button == 0 && my >= footerY - 6 && my < footerY + 12) {
 			int clearW = Ui.width(font, "Clear") + 16;
 			int cancelW = Ui.width(font, "Cancel") + 16;
 			int saveW = Ui.width(font, "Save") + 18;
@@ -167,11 +169,11 @@ public class CrosshairEditorScreen extends Screen {
 		}
 
 		int size = CrosshairModule.GRID * cell;
-		if (mx >= gridX && mx < gridX + size && my >= gridY && my < gridY + size) {
+		if ((button == 0 || button == 1) && mx >= gridX && mx < gridX + size && my >= gridY && my < gridY + size) {
 			int x = (int) ((mx - gridX) / cell);
 			int y = (int) ((my - gridY) / cell);
 			if (x >= 0 && y >= 0 && x < CrosshairModule.GRID && y < CrosshairModule.GRID) {
-				grid[y][x] = event.button() == 0;
+				grid[y][x] = button == 0;
 				click();
 				return true;
 			}

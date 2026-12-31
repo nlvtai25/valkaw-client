@@ -1,18 +1,18 @@
 package com.valkaw.client.module.utility;
 
+import com.google.gson.JsonObject;
+import com.valkaw.client.keybinds.Keybinds;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.ModuleManager;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Fullbright effect, toggled by its keybind (G) as a self-contained function,
- * independent of the module's manual on/off switch. The brightness is applied by
+ * Fullbright effect, unified with the module's enabled state and toggled by its
+ * keybind (G) or the settings switch. The brightness is applied by
  * LightmapMixin / LightTextureMixin via {@link #isActive()}.
  */
 public class FullbrightModule extends Module {
-	private boolean bright;
-
 	public FullbrightModule() {
 		super("fullbright", "Fullbright", Category.UTILITY);
 		setKey(GLFW.GLFW_KEY_G);
@@ -23,15 +23,35 @@ public class FullbrightModule extends Module {
 		return true;
 	}
 
-	/** G toggles the brightness function directly; it never touches the enabled state. */
 	@Override
 	public void onKey() {
-		bright = !bright;
+		toggle();
+		ModuleManager.get().save();
+	}
+
+	@Override
+	public String status() {
+		return isEnabled() ? "ON" : "OFF";
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		setEnabled(false);
+		setKey(GLFW.GLFW_KEY_G);
+		Keybinds.apply(this);
+	}
+
+	@Override
+	public void readExtra(JsonObject json) {
+		if (!json.has("enabled") && json.has("bright")) {
+			setEnabled(json.get("bright").getAsBoolean());
+		}
 	}
 
 	/** Whether the fullbright function is currently active. */
 	public static boolean isActive() {
 		Module module = ModuleManager.get().byId("fullbright");
-		return module instanceof FullbrightModule fb && fb.bright;
+		return module instanceof FullbrightModule fb && fb.isEnabled();
 	}
 }

@@ -136,6 +136,9 @@ public final class Setting {
 		}
 		try {
 			double parsed = Double.parseDouble(cleaned);
+			if (!Double.isFinite(parsed)) {
+				return false;
+			}
 			double clamped = Math.max(min, Math.min(max, parsed));
 			if (step > 0) {
 				clamped = Math.round(clamped / step) * step;

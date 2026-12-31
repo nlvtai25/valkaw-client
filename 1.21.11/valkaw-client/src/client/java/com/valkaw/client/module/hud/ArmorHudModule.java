@@ -20,7 +20,6 @@ public class ArmorHudModule extends HudModule {
 	private static final int ICON = 18;
 	private static final int ROW_H = 18;
 	private static final int GAP = 2;
-	private static final int PAD = 1;
 
 	private Layout layout = Layout.VERTICAL;
 	private boolean split;
@@ -96,8 +95,8 @@ public class ArmorHudModule extends HudModule {
 		} else {
 			String header = Hud.label("Armor");
 			int headerTextW = Hud.width(font, header);
-			int headerW = headerTextW + PAD;
-			w = Math.max(headerW, bodyW + PAD);
+			int headerW = headerTextW + 2;
+			w = Math.max(headerW, bodyW + 2);
 			h = 15 + bodyH;
 			graphics.fill(bx, y, bx + w, y + h, Hud.BG);
 			Hud.text(graphics, font, header, bx + 1, y + 2);

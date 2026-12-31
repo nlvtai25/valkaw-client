@@ -17,6 +17,7 @@ public class CloudsModule extends Module {
 		CloudStatus[] values = CloudStatus.values();
 		CloudStatus current = mc.options.cloudStatus().get();
 		mc.options.cloudStatus().set(values[(current.ordinal() + 1) % values.length]);
+		mc.options.save();
 	}
 
 	@Override

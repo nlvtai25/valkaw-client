@@ -102,10 +102,12 @@ public class FreelookModule extends Module {
 	public void onEnable() {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player != null) {
-			yaw = player.getYRot();
-			pitch = player.getXRot();
+		if (player == null) {
+			setEnabled(false);
+			return;
 		}
+		yaw = player.getYRot();
+		pitch = player.getXRot();
 		savedCameraType = mc.options == null ? null : mc.options.getCameraType();
 		applyCameraType();
 	}
@@ -121,10 +123,30 @@ public class FreelookModule extends Module {
 
 	@Override
 	public void onTick() {
-		if (!toggleMode && isEnabled() && !holding()) {
+		if (!isEnabled()) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) {
+			setEnabled(false);
+			return;
+		}
+		if (!toggleMode && !holding()) {
 			setEnabled(false);
 			ModuleManager.get().save();
 		}
+	}
+
+	@Override
+	public void resetOptions() {
+		if (isEnabled()) {
+			setEnabled(false);
+		}
+		super.resetOptions();
+		front = false;
+		toggleMode = false;
+		setKey(InputConstants.KEY_LALT);
+		Keybinds.apply(this);
 	}
 
 	@Override

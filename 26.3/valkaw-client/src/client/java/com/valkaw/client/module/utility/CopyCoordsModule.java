@@ -1,5 +1,6 @@
 package com.valkaw.client.module.utility;
 
+import com.valkaw.client.keybinds.Keybinds;
 import com.valkaw.client.module.Category;
 import com.valkaw.client.module.Module;
 import com.valkaw.client.module.hud.CoordinatesModule;
@@ -31,5 +32,12 @@ public class CopyCoordsModule extends Module {
 			mc.keyboardHandler.setClipboard(CoordinatesModule.xyz(player));
 			mc.gui.hud.setOverlayMessage(Component.literal("Coords Copied"), false);
 		}
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		setKey(InputConstants.KEY_F7);
+		Keybinds.apply(this);
 	}
 }
