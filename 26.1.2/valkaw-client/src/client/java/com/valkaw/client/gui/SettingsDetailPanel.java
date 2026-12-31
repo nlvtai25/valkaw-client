@@ -75,6 +75,7 @@ final class SettingsDetailPanel {
 	// Active inline editing state
 	private String editId; // "setting:<idx>", "slider:<idx>", "hex1", "hex2", "prefix", "at:<idx>"
 	private String editBuffer = "";
+	private boolean editSelectedAll;
 	private Consumer<String> editCommit;
 	private int editMaxLen = 48;
 	private boolean bindingModuleKey;
@@ -643,18 +644,32 @@ final class SettingsDetailPanel {
 			String text, boolean editing, int accent, boolean center) {
 		Ui.round(graphics, x, y, w, h, 5, editing ? 0xFF1D2638 : 0xFF1A2130);
 		Ui.roundOutline(graphics, x, y, w, h, 5, editing ? Ui.alpha(accent, 0.9F) : Ui.LINE);
-		String shown = Ui.fit(font, text, w - 10);
-		int col = editing ? accent : (text.equals("Prefix...") ? Ui.MUTED : Ui.TEXT);
-		if (center) {
-			Ui.textCenter(graphics, font, shown, x + w / 2, y + 5, col);
-		} else {
-			Ui.text(graphics, font, shown, x + 5, y + 5, col);
+		int maxTextW = Math.max(8, w - 10);
+		String shown = editing ? fitTail(font, text, maxTextW) : Ui.fit(font, text, maxTextW);
+		int shownW = Ui.width(font, shown);
+		int textX = center ? x + (w - shownW) / 2 : x + 5;
+		if (editing && editSelectedAll && !shown.isEmpty()) {
+			graphics.fill(Math.max(x + 2, textX - 1), y + 3, Math.min(x + w - 2, textX + shownW + 1), y + h - 3,
+					Ui.alpha(accent, 0.24F));
 		}
-		if (editing && (System.currentTimeMillis() / 500) % 2 == 0) {
-			int tx = center ? x + (w + Ui.width(font, shown)) / 2 : x + 5 + Ui.width(font, shown);
-			int caret = Math.min(x + w - 4, tx + 1);
+		int col = editing ? accent : (text.equals("Prefix...") ? Ui.MUTED : Ui.TEXT);
+		Ui.text(graphics, font, shown, textX, y + 5, col);
+		if (editing && !editSelectedAll && (System.currentTimeMillis() / 500) % 2 == 0) {
+			int caret = Math.min(x + w - 4, textX + shownW + 1);
 			graphics.fill(caret, y + 4, caret + 1, y + h - 4, accent);
 		}
+	}
+
+	private static String fitTail(Font font, String text, int maxW) {
+		if (text == null || text.isEmpty()) {
+			return "";
+		}
+		int start = 0;
+		int len = text.length();
+		while (start < len && Ui.width(font, text.substring(start)) > maxW) {
+			start += Character.charCount(text.codePointAt(start));
+		}
+		return text.substring(start);
 	}
 
 	private void drawKeybindRow(GuiGraphicsExtractor graphics, Font font, Host host,
@@ -835,7 +850,7 @@ final class SettingsDetailPanel {
 					case TEXT -> {
 						int fw = Math.min(160, Math.max(90, w / 2 - 20));
 						if (over(mx, my, x + w - 8 - fw, y + 2, fw, 22)) {
-							beginEdit("setting:" + rowIdx, s.value(), 32, val -> {
+							beginEdit("setting:" + rowIdx, s.value(), 64, val -> {
 								s.setText(val);
 								ModuleManager.get().save();
 							});
@@ -959,7 +974,7 @@ final class SettingsDetailPanel {
 			case AT_ADD -> {
 				atEntries.add(0, new AutoTextModule.Entry());
 				applyAt();
-				beginEdit("at:0", "", 64, val -> {
+				beginEdit("at:0", "", AutoTextModule.MAX_TEXT_LENGTH, val -> {
 					if (!atEntries.isEmpty()) {
 						atEntries.get(0).text = val;
 						applyAt();
@@ -987,7 +1002,7 @@ final class SettingsDetailPanel {
 					host.click();
 					return true;
 				}
-				beginEdit("at:" + ei, entry.text, 64, val -> {
+				beginEdit("at:" + ei, entry.text, AutoTextModule.MAX_TEXT_LENGTH, val -> {
 					if (ei < atEntries.size()) {
 						atEntries.get(ei).text = val;
 						applyAt();
@@ -1049,27 +1064,42 @@ final class SettingsDetailPanel {
 			if (key == GLFW.GLFW_KEY_ESCAPE) {
 				editId = null;
 				editCommit = null;
+				editSelectedAll = false;
 				return true;
 			}
 			if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
 				commitEdit();
 				return true;
 			}
-			if (key == GLFW.GLFW_KEY_BACKSPACE) {
-				if (!editBuffer.isEmpty()) {
-					editBuffer = editBuffer.substring(0, editBuffer.length() - 1);
-				}
+			if (event.isSelectAll()) {
+				editSelectedAll = true;
 				return true;
 			}
-			if (key == GLFW.GLFW_KEY_V && isCtrlDown()) {
-				String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
-				if (clip != null && !clip.isEmpty()) {
-					String clean = clip.replace('\n', ' ').replace('\r', ' ');
-					int room = Math.max(0, editMaxLen - editBuffer.length());
-					if (room > 0) {
-						editBuffer += clean.length() > room ? clean.substring(0, room) : clean;
-					}
+			if (event.isCopy()) {
+				Minecraft.getInstance().keyboardHandler.setClipboard(editBuffer);
+				return true;
+			}
+			if (event.isCut()) {
+				Minecraft.getInstance().keyboardHandler.setClipboard(editBuffer);
+				editBuffer = "";
+				editSelectedAll = false;
+				return true;
+			}
+			if (event.isPaste() || (key == GLFW.GLFW_KEY_V && (event.hasControlDown() || isCtrlDown()))) {
+				if (editSelectedAll) {
+					editBuffer = "";
+					editSelectedAll = false;
 				}
+				editBuffer = appendClip(editBuffer, editMaxLen);
+				return true;
+			}
+			if (key == GLFW.GLFW_KEY_BACKSPACE) {
+				if (editSelectedAll || event.hasControlDown() || isCtrlDown()) {
+					editBuffer = "";
+				} else if (!editBuffer.isEmpty()) {
+					editBuffer = dropLastCodePoint(editBuffer);
+				}
+				editSelectedAll = false;
 				return true;
 			}
 			return true;
@@ -1107,8 +1137,15 @@ final class SettingsDetailPanel {
 		if (editId == null) {
 			return false;
 		}
-		if (event.codepoint() >= 32 && event.codepoint() != 127 && editBuffer.length() < editMaxLen) {
-			editBuffer += event.codepointAsString();
+		if (event.codepoint() >= 32 && event.codepoint() != 127) {
+			if (editSelectedAll) {
+				editBuffer = "";
+				editSelectedAll = false;
+			}
+			String typed = event.codepointAsString();
+			if (editBuffer.length() + typed.length() <= editMaxLen) {
+				editBuffer += typed;
+			}
 		}
 		return true;
 	}
@@ -1116,6 +1153,7 @@ final class SettingsDetailPanel {
 	private void beginEdit(String id, String initial, int maxLen, Consumer<String> onCommit) {
 		editId = id;
 		editBuffer = initial == null ? "" : initial;
+		editSelectedAll = false;
 		editMaxLen = maxLen;
 		editCommit = onCommit;
 	}
@@ -1126,8 +1164,31 @@ final class SettingsDetailPanel {
 			String val = editBuffer;
 			editId = null;
 			editCommit = null;
+			editSelectedAll = false;
 			fn.accept(val);
 		}
+	}
+
+	private static String appendClip(String base, int maxLen) {
+		String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
+		if (clip == null || clip.isEmpty()) {
+			return base;
+		}
+		String clean = clip.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ');
+		int room = Math.max(0, maxLen - base.length());
+		if (room <= 0) {
+			return base;
+		}
+		return base + (clean.length() > room ? clean.substring(0, room) : clean);
+	}
+
+	private static String dropLastCodePoint(String text) {
+		int len = text.length();
+		if (len == 0) {
+			return text;
+		}
+		int cp = text.codePointBefore(len);
+		return text.substring(0, len - Character.charCount(cp));
 	}
 
 	private void applySlider(Setting s, double mx) {

@@ -291,10 +291,12 @@ public class ModuleOptionsScreen extends Screen {
 		boolean editingHere = atEditing == ai;
 		String text = editingHere ? atBuffer : (entry.text.isEmpty() ? "(empty)" : entry.text);
 		int textX = listX + 34;
-		graphics.text(font, Ui.fit(font, text, listW - 190), textX, y + 9,
+		int maxTextW = Math.max(24, listW - 190);
+		String shown = editingHere ? fitTail(text, maxTextW) : Ui.fit(font, text, maxTextW);
+		graphics.text(font, shown, textX, y + 9,
 				editingHere ? Ui.ACCENT : (entry.text.isEmpty() ? Ui.MUTED : Ui.TEXT), false);
 		if (editingHere && (System.currentTimeMillis() / 500) % 2 == 0) {
-			int caretX = textX + Ui.width(font, Ui.fit(font, text, listW - 190));
+			int caretX = textX + Ui.width(font, shown);
 			graphics.fill(caretX + 1, y + 6, caretX + 2, y + 18, Ui.ACCENT);
 		}
 
@@ -610,9 +612,14 @@ public class ModuleOptionsScreen extends Screen {
 				save();
 				return true;
 			}
+			if (event.isPaste()) {
+				atBuffer = appendClip(atBuffer, AutoTextModule.MAX_TEXT_LENGTH);
+				return true;
+			}
 			if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
 				if (!atBuffer.isEmpty()) {
-					atBuffer = atBuffer.substring(0, atBuffer.length() - 1);
+					int cp = atBuffer.codePointBefore(atBuffer.length());
+					atBuffer = atBuffer.substring(0, atBuffer.length() - Character.charCount(cp));
 				}
 				return true;
 			}
@@ -650,9 +657,14 @@ public class ModuleOptionsScreen extends Screen {
 				save();
 				return true;
 			}
+			if (event.isPaste()) {
+				editBuffer = appendClip(editBuffer, 64);
+				return true;
+			}
 			if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
 				if (!editBuffer.isEmpty()) {
-					editBuffer = editBuffer.substring(0, editBuffer.length() - 1);
+					int cp = editBuffer.codePointBefore(editBuffer.length());
+					editBuffer = editBuffer.substring(0, editBuffer.length() - Character.charCount(cp));
 				}
 				return true;
 			}
@@ -675,18 +687,49 @@ public class ModuleOptionsScreen extends Screen {
 	@Override
 	public boolean charTyped(CharacterEvent event) {
 		if (atEditing >= 0) {
-			if (event.codepoint() >= 32 && event.codepoint() != 127 && atBuffer.length() < 64) {
-				atBuffer += event.codepointAsString();
+			if (event.codepoint() >= 32 && event.codepoint() != 127) {
+				String typed = event.codepointAsString();
+				if (atBuffer.length() + typed.length() <= AutoTextModule.MAX_TEXT_LENGTH) {
+					atBuffer += typed;
+				}
 			}
 			return true;
 		}
 		if (editing != null) {
-			if (event.codepoint() >= 32 && event.codepoint() != 127 && editBuffer.length() < 64) {
-				editBuffer += event.codepointAsString();
+			if (event.codepoint() >= 32 && event.codepoint() != 127) {
+				String typed = event.codepointAsString();
+				if (editBuffer.length() + typed.length() <= 64) {
+					editBuffer += typed;
+				}
 			}
 			return true;
 		}
 		return super.charTyped(event);
+	}
+
+	private String fitTail(String text, int maxW) {
+		if (text == null || text.isEmpty()) {
+			return "";
+		}
+		int start = 0;
+		int len = text.length();
+		while (start < len && Ui.width(font, text.substring(start)) > maxW) {
+			start += Character.charCount(text.codePointAt(start));
+		}
+		return text.substring(start);
+	}
+
+	private String appendClip(String base, int maxLen) {
+		String clip = minecraft.keyboardHandler.getClipboard();
+		if (clip == null || clip.isEmpty()) {
+			return base;
+		}
+		String clean = clip.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ');
+		int room = Math.max(0, maxLen - base.length());
+		if (room <= 0) {
+			return base;
+		}
+		return base + (clean.length() > room ? clean.substring(0, room) : clean);
 	}
 
 	// --------------------------------------------------------------- helpers

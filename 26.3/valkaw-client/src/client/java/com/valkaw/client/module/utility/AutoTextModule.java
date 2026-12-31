@@ -25,6 +25,9 @@ public class AutoTextModule extends Module {
 	/** Hard cap on the number of entries, to avoid accidental runaway growth. */
 	public static final int MAX_ENTRIES = 255;
 
+	/** Maximum length of one Auto Text line, matching Minecraft's chat/command limit. */
+	public static final int MAX_TEXT_LENGTH = 256;
+
 	/** One auto-send line: the text to send and the key combination that fires it. */
 	public static final class Entry {
 		public String text = "";
