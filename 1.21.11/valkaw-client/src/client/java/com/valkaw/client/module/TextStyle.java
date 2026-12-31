@@ -30,6 +30,7 @@ public final class TextStyle {
 		}
 	}
 
+	private final int defaultColor;
 	private Mode mode = Mode.HEX;
 	private String basic = "&b";
 	private int color;
@@ -38,7 +39,18 @@ public final class TextStyle {
 	private boolean useGlobal;
 
 	public TextStyle(int color) {
-		this.color = color | 0xFF000000;
+		this.defaultColor = color | 0xFF000000;
+		this.color = this.defaultColor;
+	}
+
+	/** Restores this style to its default mode, colours and prefix. */
+	public void reset() {
+		mode = Mode.HEX;
+		basic = "&b";
+		color = defaultColor;
+		color2 = 0xFFB18CFF;
+		prefix = "";
+		useGlobal = false;
 	}
 
 	public Mode mode() {

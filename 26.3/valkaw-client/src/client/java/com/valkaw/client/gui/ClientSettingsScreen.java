@@ -51,6 +51,56 @@ public class ClientSettingsScreen extends Screen
 
 	private Category tab;
 	private boolean showGlobal;
+	private Module selectedModule;
+	private final SettingsDetailPanel detail = new SettingsDetailPanel();
+	private final SettingsDetailPanel.Host detailHost = new SettingsDetailPanel.Host()
+	{
+		@Override
+		public void click()
+		{
+			ClientSettingsScreen.this.click();
+		}
+
+		@Override
+		public void backToGrid()
+		{
+			selectedModule = null;
+			showGlobal = false;
+			cached = null;
+		}
+
+		@Override
+		public void openGlobal()
+		{
+			selectedModule = null;
+			showGlobal = true;
+			detail.openGlobal();
+		}
+
+		@Override
+		public void openHudEditor()
+		{
+			minecraft.setScreenAndShow(new HudEditorScreen(ClientSettingsScreen.this));
+		}
+
+		@Override
+		public void openCrosshairEditor(com.valkaw.client.module.hud.CrosshairModule crosshair)
+		{
+			minecraft.setScreenAndShow(new CrosshairEditorScreen(ClientSettingsScreen.this, crosshair));
+		}
+
+		@Override
+		public void startEditorKeyBind()
+		{
+			bindingEditor = true;
+		}
+
+		@Override
+		public String keyLabel(int key)
+		{
+			return ClientSettingsScreen.this.keyLabel(key);
+		}
+	};
 	private String query = "";
 	private boolean searchFocused;
 	private boolean enabledOnly;
@@ -309,13 +359,14 @@ public class ClientSettingsScreen extends Screen
 		layout();
 		Ui.window(graphics, pX, pY, pW, pH, Ui.ACCENT);
 		drawSidebar(graphics, mouseX, mouseY);
-		drawHeader(graphics, mouseX, mouseY);
-		if (showGlobal)
+		if (selectedModule != null || showGlobal)
 		{
-			drawGlobal(graphics, mouseX, mouseY);
+			detail.renderHeader(graphics, font, detailHost, mX, pY, mW, mouseX, mouseY, dt);
+			detail.renderBody(graphics, font, detailHost, mX, gTop, mW, gH, mouseX, mouseY, dt);
 		}
 		else
 		{
+			drawHeader(graphics, mouseX, mouseY);
 			drawGrid(graphics, mouseX, mouseY, dt);
 		}
 		drawFooter(graphics, mouseX, mouseY);
@@ -393,7 +444,7 @@ public class ClientSettingsScreen extends Screen
 		}
 		int globalTileX = narrow ? sX + (sW - 16) / 2 : sX + 8;
 		Ui.round(graphics, globalTileX, globalY + 3, 16, 16, 5, Ui.alpha(Ui.ACCENT, globalActive ? 0.24F : 0.12F));
-		Ui.icon(graphics, "layers", globalTileX + 8, globalY + 11, Ui.ACCENT);
+		Ui.icon(graphics, "gear", globalTileX + 8, globalY + 11, Ui.ACCENT);
 		if (!narrow)
 		{
 			Ui.text(graphics, font, Ui.fit(font, "Global Settings", sW - 33), sX + 27, globalY + 7,
@@ -637,15 +688,26 @@ public class ClientSettingsScreen extends Screen
 		{
 			if (hot && cardW >= 128)
 			{
-				Ui.textRight(graphics, font, "Options", x + cardW - 15, y + 45, Ui.TEXT_2);
-				Ui.chevron(graphics, x + cardW - 12, y + 45, Ui.ACCENT, true);
-				subMaxW = Math.max(24, cardW - 26 - Ui.width(font, "Options"));
+				Ui.textRight(graphics, font, "Options", x + cardW - 18, y + 45, Ui.TEXT_2);
+				Ui.icon(graphics, "gear", x + cardW - 12, y + 48, Ui.ACCENT);
+				subMaxW = Math.max(24, cardW - 30 - Ui.width(font, "Options"));
 			}
 			else
 			{
-				Ui.chevron(graphics, x + cardW - 12, y + 45, hot ? Ui.ACCENT : Ui.alpha(Ui.MUTED, 0.40F), true);
+				Ui.icon(graphics, "gear", x + cardW - 12, y + 48, hot ? Ui.ACCENT : Ui.alpha(Ui.MUTED, 0.55F));
 				subMaxW = cardW - 24;
 			}
+		}
+		else if (cardW >= 110)
+		{
+			String lbl = "Toggle only";
+			Ui.textRight(graphics, font, lbl, x + cardW - 8, y + 45, Ui.alpha(Ui.MUTED, 0.55F));
+			subMaxW = Math.max(24, cardW - 18 - Ui.width(font, lbl));
+		}
+		if (!module.keyOnly() && module.keybindable() && module.key() >= 0 && subMaxW > 46)
+		{
+			String kb = keyLabel(module.key());
+			sub = kb + " · " + sub;
 		}
 		Ui.text(graphics, font, Ui.fit(font, sub, subMaxW), x + 8, y + 45, module.keyOnly() ? accent : Ui.MUTED);
 	}
@@ -655,6 +717,17 @@ public class ClientSettingsScreen extends Screen
 	private void drawFooter(GuiGraphicsExtractor graphics, int mouseX, int mouseY)
 	{
 		Ui.divider(graphics, mX, footerDivY, mW);
+
+		if (selectedModule != null || showGlobal)
+		{
+			String label = showGlobal ? "Back to All" : "Done";
+			int dw = Ui.width(font, label) + 18;
+			int dx = mX + mW - dw;
+			Ui.text(graphics, font, "Changes save automatically", mX, footerBtnY + 5, Ui.MUTED);
+			Ui.button(graphics, font, dx, footerBtnY, label, Ui.ACCENT,
+					over(mouseX, mouseY, dx, footerBtnY, dw, BTN_H), true);
+			return;
+		}
 
 		int rightLimit = btnHudX > 0 ? btnHudX : btnBackX;
 		String status = enabled() + " of " + ModuleManager.get().all().size() + " enabled";
@@ -708,8 +781,57 @@ public class ClientSettingsScreen extends Screen
 
 		if (over(mx, my, closeX, closeY, CLOSE_SIZE, CLOSE_SIZE))
 		{
+			detail.flushBeforeClose();
 			onClose();
 			return true;
+		}
+
+		if (over(mx, my, sX + 5, globalRowY(), sW - 10, NAV_ROW_H))
+		{
+			showGlobal = true;
+			selectedModule = null;
+			tab = null;
+			cached = null;
+			scroll = scrollTarget = 0;
+			searchFocused = false;
+			detail.openGlobal();
+			click();
+			return true;
+		}
+
+		for (int index = 0; index <= TABS.length; index++)
+		{
+			if (over(mx, my, sX + 5, rowY(index), sW - 10, NAV_ROW_H))
+			{
+				showGlobal = false;
+				selectedModule = null;
+				tab = index == 0 ? null : TABS[index - 1];
+				cached = null;
+				scroll = scrollTarget = 0;
+				click();
+				return true;
+			}
+		}
+
+		if (selectedModule != null || showGlobal)
+		{
+			String label = showGlobal ? "Back to All" : "Done";
+			int dw = Ui.width(font, label) + 18;
+			int dx = mX + mW - dw;
+			if (over(mx, my, dx, footerBtnY, dw, BTN_H))
+			{
+				detail.flushBeforeClose();
+				selectedModule = null;
+				showGlobal = false;
+				cached = null;
+				click();
+				return true;
+			}
+			if (detail.mouseClicked(font, detailHost, mX, gTop, mW, gH, mx, my))
+			{
+				return true;
+			}
+			return super.mouseClicked(event, doubleClick);
 		}
 
 		if (!showGlobal)
@@ -760,30 +882,6 @@ public class ClientSettingsScreen extends Screen
 			searchFocused = false;
 		}
 
-		if (over(mx, my, sX + 5, globalRowY(), sW - 10, NAV_ROW_H))
-		{
-			showGlobal = true;
-			tab = null;
-			cached = null;
-			scroll = scrollTarget = 0;
-			searchFocused = false;
-			click();
-			return true;
-		}
-
-		for (int index = 0; index <= TABS.length; index++)
-		{
-			if (over(mx, my, sX + 5, rowY(index), sW - 10, NAV_ROW_H))
-			{
-				showGlobal = false;
-				tab = index == 0 ? null : TABS[index - 1];
-				cached = null;
-				scroll = scrollTarget = 0;
-				click();
-				return true;
-			}
-		}
-
 		if (btnHudX > 0 && over(mx, my, btnHudX, footerBtnY, btnHudW, BTN_H))
 		{
 			click();
@@ -808,17 +906,6 @@ public class ClientSettingsScreen extends Screen
 			return true;
 		}
 
-		if (showGlobal)
-		{
-			if (over(mx, my, mX, gTop, globalCardW(), CARD_H))
-			{
-				click();
-				minecraft.setScreenAndShow(new GlobalSettingsScreen(this));
-				return true;
-			}
-			return super.mouseClicked(event, doubleClick);
-		}
-
 		int index = indexAt(mx, my);
 		if (index >= 0)
 		{
@@ -837,18 +924,24 @@ public class ClientSettingsScreen extends Screen
 				}
 				else
 				{
-					minecraft.setScreenAndShow(new ModuleOptionsScreen(this, module));
+					selectedModule = module;
+					showGlobal = false;
+					detail.openModule(module);
 				}
 			}
 			else if (module.keyOnly())
 			{
 				click();
-				minecraft.setScreenAndShow(new ModuleOptionsScreen(this, module));
+				selectedModule = module;
+				showGlobal = false;
+				detail.openModule(module);
 			}
 			else if (event.button() == 1 && module.hasOptions())
 			{
 				click();
-				minecraft.setScreenAndShow(new ModuleOptionsScreen(this, module));
+				selectedModule = module;
+				showGlobal = false;
+				detail.openModule(module);
 			}
 			else if (!module.hasOptions() || (mx >= x + cardW - 38 && my < y + 31))
 			{
@@ -860,7 +953,9 @@ public class ClientSettingsScreen extends Screen
 			else
 			{
 				click();
-				minecraft.setScreenAndShow(new ModuleOptionsScreen(this, module));
+				selectedModule = module;
+				showGlobal = false;
+				detail.openModule(module);
 			}
 			return true;
 		}
@@ -894,8 +989,32 @@ public class ClientSettingsScreen extends Screen
 	}
 
 	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
+	{
+		if ((selectedModule != null || showGlobal) && detail.mouseDragged(event.x()))
+		{
+			return true;
+		}
+		return super.mouseDragged(event, dragX, dragY);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event)
+	{
+		if ((selectedModule != null || showGlobal) && detail.mouseReleased())
+		{
+			return true;
+		}
+		return super.mouseReleased(event);
+	}
+
+	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY)
 	{
+		if ((selectedModule != null || showGlobal) && mouseX >= mX && mouseX <= mX + mW + 10 && mouseY >= gTop && mouseY <= gTop + gH)
+		{
+			return detail.mouseScrolled(scrollY);
+		}
 		if (!showGlobal && mouseX >= mX && mouseX <= mX + mW + 10 && mouseY >= gTop && mouseY <= gTop + gH)
 		{
 			scrollTarget = Math.max(0, Math.min(maxScroll(), scrollTarget - (float) scrollY * 32.0F));
@@ -915,8 +1034,20 @@ public class ClientSettingsScreen extends Screen
 			bindingEditor = false;
 			return true;
 		}
+		if ((selectedModule != null || showGlobal) && detail.keyPressed(event, detailHost))
+		{
+			return true;
+		}
 		if (event.key() == InputConstants.KEY_ESCAPE)
 		{
+			if (selectedModule != null || showGlobal)
+			{
+				detail.flushBeforeClose();
+				selectedModule = null;
+				showGlobal = false;
+				cached = null;
+				return true;
+			}
 			onClose();
 			return true;
 		}
@@ -933,6 +1064,10 @@ public class ClientSettingsScreen extends Screen
 	@Override
 	public boolean charTyped(CharacterEvent event)
 	{
+		if ((selectedModule != null || showGlobal) && detail.charTyped(event))
+		{
+			return true;
+		}
 		if (!searchFocused)
 		{
 			return super.charTyped(event);
@@ -1025,7 +1160,7 @@ public class ClientSettingsScreen extends Screen
 		AbstractWidget.playButtonClickSound(minecraft.getSoundManager());
 	}
 
-	/** Short uppercase label for an input key code, e.g. C or LEFT ALT. */
+	/** Short uppercase label for a GLFW key code, e.g. C or LEFT ALT. */
 	private String keyLabel(int key)
 	{
 		String cached = keyLabels.get(key);
@@ -1056,6 +1191,7 @@ public class ClientSettingsScreen extends Screen
 	@Override
 	public void onClose()
 	{
+		detail.flushBeforeClose();
 		ModuleManager.get().save();
 		minecraft.setScreenAndShow(parent);
 	}

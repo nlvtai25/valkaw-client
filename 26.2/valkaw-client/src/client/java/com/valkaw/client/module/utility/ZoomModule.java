@@ -91,14 +91,16 @@ public class ZoomModule extends Module {
 		return List.of(
 				Setting.slider("ZOOM", MIN_ZOOM, MAX_ZOOM, 0.1, () -> zoomLevel,
 						value -> zoomLevel = clampZoom(value),
-						() -> String.format(java.util.Locale.ROOT, "%.1fx", zoomLevel)),
-				Setting.text("ZOOM VALUE", () -> String.format(java.util.Locale.ROOT, "%.1f", zoomLevel), value -> {
-					try {
-						zoomLevel = clampZoom(Double.parseDouble(value.trim().replace("x", "").replace("X", "")));
-					} catch (NumberFormatException ignored) {
-						// Keep the previous value.
-					}
-				}));
+						() -> String.format(java.util.Locale.ROOT, "%.1fx", zoomLevel)));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		zoomLevel = 3.0;
+		scrollZoom = 0.0;
+		setKey(GLFW.GLFW_KEY_C);
+		Keybinds.apply(this);
 	}
 
 	@Override

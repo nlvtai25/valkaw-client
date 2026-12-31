@@ -29,14 +29,13 @@ public class BlockOutlineModule extends Module {
 		return List.of(
 				Setting.slider("THICKNESS", 1.0, 6.0, 0.5, () -> thickness,
 						value -> thickness = (float) value,
-						() -> String.format(Locale.ROOT, "%.1f", thickness)),
-				Setting.text("THICKNESS VALUE", () -> String.format(Locale.ROOT, "%.1f", thickness), value -> {
-					try {
-						thickness = Math.max(1.0F, Math.min(6.0F, Float.parseFloat(value.trim())));
-					} catch (NumberFormatException ignored) {
-						// Keep the previous value.
-					}
-				}));
+						() -> String.format(Locale.ROOT, "%.1f", thickness)));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		thickness = 2.0F;
 	}
 
 	@Override

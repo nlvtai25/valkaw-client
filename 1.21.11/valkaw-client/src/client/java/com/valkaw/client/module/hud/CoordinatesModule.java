@@ -133,10 +133,18 @@ public class CoordinatesModule extends HudModule {
 	public List<Setting> settings() {
 		return List.of(
 				Setting.choice("LAYOUT", () -> layout.name(), () -> layout = layout.next()),
-				Setting.choice("DIMENSION", () -> showDimension ? "SHOW" : "HIDE", () -> showDimension = !showDimension),
-				Setting.choice("BIOME", () -> showBiome ? "SHOW" : "HIDE", () -> showBiome = !showBiome),
-				Setting.choice("DIRECTION", () -> showDirection ? "SHOW" : "HIDE",
-						() -> showDirection = !showDirection));
+				Setting.toggle("DIMENSION", () -> showDimension, () -> showDimension = !showDimension),
+				Setting.toggle("BIOME", () -> showBiome, () -> showBiome = !showBiome),
+				Setting.toggle("DIRECTION", () -> showDirection, () -> showDirection = !showDirection));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		layout = Layout.VERTICAL;
+		showDimension = true;
+		showBiome = true;
+		showDirection = true;
 	}
 
 	@Override

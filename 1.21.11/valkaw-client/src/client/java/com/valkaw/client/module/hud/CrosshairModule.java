@@ -58,7 +58,14 @@ public class CrosshairModule extends Module {
 					custom = false;
 					pattern = pattern.next();
 				}),
-				Setting.choice("CUSTOM", () -> custom ? "ON" : "OFF", () -> custom = !custom));
+				Setting.toggle("CUSTOM", () -> custom, () -> custom = !custom));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		pattern = Pattern.CROSS;
+		custom = false;
 	}
 
 	public boolean custom() {

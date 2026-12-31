@@ -264,8 +264,28 @@ public final class ModuleManager {
 		return clean.length() > 16 ? clean.substring(0, 16) : clean;
 	}
 
+	public int editorKey() {
+		return editorKey;
+	}
+
 	public void setEditorKey(int key) {
 		editorKey = key;
+		save();
+	}
+
+	public void resetGlobalStyle() {
+		globalStyle.reset();
+		com.valkaw.client.hud.HudRenderer.markDirty();
+		save();
+	}
+
+	public void applyGlobalToAllHud() {
+		for (Module module : modules) {
+			if (module.category() == Category.HUD) {
+				module.style().setUseGlobal(true);
+			}
+		}
+		com.valkaw.client.hud.HudRenderer.markDirty();
 		save();
 	}
 

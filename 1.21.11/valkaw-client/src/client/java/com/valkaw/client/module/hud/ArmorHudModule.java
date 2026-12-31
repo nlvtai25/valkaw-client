@@ -146,7 +146,14 @@ public class ArmorHudModule extends HudModule {
 	public List<Setting> settings() {
 		return List.of(
 				Setting.choice("LAYOUT", () -> layout.name(), () -> layout = layout.next()),
-				Setting.choice("SPLIT", () -> split ? "ON" : "OFF", () -> split = !split));
+				Setting.toggle("SPLIT", () -> split, () -> split = !split));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		layout = Layout.VERTICAL;
+		split = false;
 	}
 
 	@Override

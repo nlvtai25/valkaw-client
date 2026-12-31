@@ -34,8 +34,15 @@ public class ClearFluidsModule extends Module {
 	@Override
 	public List<Setting> settings() {
 		return List.of(
-				Setting.choice("WATER", () -> water ? "ON" : "OFF", () -> water = !water),
-				Setting.choice("LAVA", () -> lava ? "ON" : "OFF", () -> lava = !lava));
+				Setting.toggle("WATER", () -> water, () -> water = !water),
+				Setting.toggle("LAVA", () -> lava, () -> lava = !lava));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		water = true;
+		lava = true;
 	}
 
 	@Override

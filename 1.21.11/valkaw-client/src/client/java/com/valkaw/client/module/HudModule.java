@@ -219,6 +219,12 @@ public abstract class HudModule extends Module {
 	}
 
 	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		resetPosition();
+	}
+
+	@Override
 	public void writeExtra(JsonObject json) {
 		json.addProperty("x", x);
 		json.addProperty("y", y);

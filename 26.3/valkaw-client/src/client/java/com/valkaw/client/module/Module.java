@@ -137,6 +137,12 @@ public abstract class Module {
 		return List.of();
 	}
 
+	/** Restores this module's configurable options and text style to defaults. */
+	public void resetOptions() {
+		style.reset();
+		HudRenderer.markDirty();
+	}
+
 	public void onEnable() {
 	}
 

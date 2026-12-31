@@ -763,6 +763,20 @@ public final class Ui {
 				graphics.fill(cx - 7, cy - 1, cx + 7, cy + 1, color);
 				graphics.fill(cx - 3, cy - 3, cx + 3, cy + 3, soft);
 			}
+			case "gear" -> {
+				graphics.fill(cx - 1, cy - 4, cx + 1, cy - 2, color);
+				graphics.fill(cx - 1, cy + 2, cx + 1, cy + 4, color);
+				graphics.fill(cx - 4, cy - 1, cx - 2, cy + 1, color);
+				graphics.fill(cx + 2, cy - 1, cx + 4, cy + 1, color);
+				graphics.fill(cx - 2, cy - 2, cx + 2, cy - 1, color);
+				graphics.fill(cx - 2, cy + 1, cx + 2, cy + 2, color);
+				graphics.fill(cx - 2, cy - 2, cx - 1, cy + 2, color);
+				graphics.fill(cx + 1, cy - 2, cx + 2, cy + 2, color);
+				graphics.fill(cx - 3, cy - 3, cx - 2, cy - 2, color);
+				graphics.fill(cx + 2, cy - 3, cx + 3, cy - 2, color);
+				graphics.fill(cx - 3, cy + 2, cx - 2, cy + 3, color);
+				graphics.fill(cx + 2, cy + 2, cx + 3, cy + 3, color);
+			}
 			default -> {
 				for (int i = 0; i < 2; i++) {
 					for (int j = 0; j < 2; j++) {

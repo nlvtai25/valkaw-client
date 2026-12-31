@@ -40,14 +40,13 @@ public class MemoryCleanerModule extends Module {
 		return List.of(
 				Setting.slider("INTERVAL", 5, 300, 5, () -> intervalSeconds,
 						value -> intervalSeconds = value,
-						() -> String.format(Locale.ROOT, "%.0f s", intervalSeconds)),
-				Setting.text("INTERVAL VALUE", () -> String.format(Locale.ROOT, "%.0f", intervalSeconds), value -> {
-					try {
-						intervalSeconds = Math.max(5, Math.min(300, Double.parseDouble(value.trim())));
-					} catch (NumberFormatException ignored) {
-						// Keep the previous value.
-					}
-				}));
+						() -> String.format(Locale.ROOT, "%.0f s", intervalSeconds)));
+	}
+
+	@Override
+	public void resetOptions() {
+		super.resetOptions();
+		intervalSeconds = 30.0;
 	}
 
 	@Override
