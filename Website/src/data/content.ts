@@ -521,13 +521,13 @@ export const CATEGORY_META: CategoryMeta[] = [
 export const DOWNLOADS: DownloadBuild[] = [
   {
     id: 'sodium',
-    version: '1.0.9.2',
+    version: '1.0.9.3',
     channel: 'stable',
     mcVersions: ['1.21.11', '26.1.2', '26.2', '26.3'],
     loaders: ['Fabric 0.20.1'],
     releaseDate: '2026-12-30',
     sizeMB: 29,
-    file: 'valkaw-sodium-1.21.11-1.0.9.2.jar',
+    file: 'valkaw-sodium-1.21.11-1.0.9.3.jar',
     sha256: '132c4f327d849c4d6166f4f313e245a0a23b4d8b0d2e18f916a441fc6d48073b',
     changelog: [
       { type: 'added', text: 'Mono Font utility module (off by default) with JetBrains Mono Medium, ALL/CLIENT scope, automatic uppercase small-caps normalization, and 0.5px bold offset.' },
@@ -539,13 +539,13 @@ export const DOWNLOADS: DownloadBuild[] = [
   },
   {
     id: 'vulkan',
-    version: '1.0.9.2',
+    version: '1.0.9.3',
     channel: 'stable',
     mcVersions: ['1.21.11', '26.1.2', '26.2'],
     loaders: ['Fabric 0.20.1'],
     releaseDate: '2026-12-30',
     sizeMB: 45,
-    file: 'valkaw-vulkan-1.21.11-1.0.9.2.jar',
+    file: 'valkaw-vulkan-1.21.11-1.0.9.3.jar',
     sha256: '8d5a9d937fc542fd2c58f8b18df1421d0d0f6784bead641e8466f44970db4a12',
     changelog: [
       { type: 'added', text: 'Mono Font utility module (off by default) with JetBrains Mono Medium, ALL/CLIENT scope, automatic uppercase small-caps normalization, and 0.5px bold offset.' },
