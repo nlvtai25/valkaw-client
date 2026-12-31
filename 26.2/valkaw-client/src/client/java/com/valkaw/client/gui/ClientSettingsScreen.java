@@ -688,9 +688,9 @@ public class ClientSettingsScreen extends Screen
 		{
 			if (hot && cardW >= 128)
 			{
-				Ui.textRight(graphics, font, "Options", x + cardW - 18, y + 45, Ui.TEXT_2);
+				Ui.textRight(graphics, font, "Options", x + cardW - 20, y + 45, Ui.TEXT_2);
 				Ui.icon(graphics, "gear", x + cardW - 12, y + 48, Ui.ACCENT);
-				subMaxW = Math.max(24, cardW - 30 - Ui.width(font, "Options"));
+				subMaxW = Math.max(24, cardW - 32 - Ui.width(font, "Options"));
 			}
 			else
 			{

@@ -764,18 +764,19 @@ public final class Ui {
 				graphics.fill(cx - 3, cy - 3, cx + 3, cy + 3, soft);
 			}
 			case "gear" -> {
-				graphics.fill(cx - 1, cy - 4, cx + 1, cy - 2, color);
-				graphics.fill(cx - 1, cy + 2, cx + 1, cy + 4, color);
-				graphics.fill(cx - 4, cy - 1, cx - 2, cy + 1, color);
-				graphics.fill(cx + 2, cy - 1, cx + 4, cy + 1, color);
-				graphics.fill(cx - 2, cy - 2, cx + 2, cy - 1, color);
-				graphics.fill(cx - 2, cy + 1, cx + 2, cy + 2, color);
-				graphics.fill(cx - 2, cy - 2, cx - 1, cy + 2, color);
-				graphics.fill(cx + 1, cy - 2, cx + 2, cy + 2, color);
+				// Symmetrical 9x9 gear: 5x5 ring with 3x3 hollow center + 8 separated teeth.
+				graphics.fill(cx - 2, cy - 2, cx + 3, cy - 1, color);
+				graphics.fill(cx - 2, cy + 2, cx + 3, cy + 3, color);
+				graphics.fill(cx - 2, cy - 1, cx - 1, cy + 2, color);
+				graphics.fill(cx + 2, cy - 1, cx + 3, cy + 2, color);
+				graphics.fill(cx, cy - 4, cx + 1, cy - 2, color);
+				graphics.fill(cx, cy + 3, cx + 1, cy + 5, color);
+				graphics.fill(cx - 4, cy, cx - 2, cy + 1, color);
+				graphics.fill(cx + 3, cy, cx + 5, cy + 1, color);
 				graphics.fill(cx - 3, cy - 3, cx - 2, cy - 2, color);
-				graphics.fill(cx + 2, cy - 3, cx + 3, cy - 2, color);
-				graphics.fill(cx - 3, cy + 2, cx - 2, cy + 3, color);
-				graphics.fill(cx + 2, cy + 2, cx + 3, cy + 3, color);
+				graphics.fill(cx + 3, cy - 3, cx + 4, cy - 2, color);
+				graphics.fill(cx - 3, cy + 3, cx - 2, cy + 4, color);
+				graphics.fill(cx + 3, cy + 3, cx + 4, cy + 4, color);
 			}
 			default -> {
 				for (int i = 0; i < 2; i++) {
