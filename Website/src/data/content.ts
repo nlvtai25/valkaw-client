@@ -711,4 +711,16 @@ export const SCREENSHOTS: Screenshot[] = [
     caption: 'Coordinates, TPS, ping, armour and PC stats move with one drag in the HUD editor.',
     tag: 'INGAME',
   },
+  {
+    src: asset('/shots/launcher.webp'),
+    title: 'Valkaw Launcher',
+    caption: 'Pick a renderer, install the profile and press Play. Auto-update is on by default.',
+    tag: 'LAUNCHER',
+  },
+  {
+    src: asset('/shots/launcher_tab2.webp'),
+    title: 'Launcher Settings',
+    caption: 'Configure Java path, memory allocation, game directory and profile options in one place.',
+    tag: 'LAUNCHER',
+  },
 ];
