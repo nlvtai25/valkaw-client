@@ -38,10 +38,10 @@ jobs:
       - run: npm ci
 
       - name: Build
-        # Pages serves a project site under /valkaw-client/, so the asset paths
-        # and the router basename have to carry that prefix.
+        # Custom domain serves from root (/), so asset paths and router
+        # basename use '/'.
         env:
-          VITE_BASE: /valkaw-client/
+          VITE_BASE: /
         run: npm run build
 
       - name: Add SPA fallback
