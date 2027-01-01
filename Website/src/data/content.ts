@@ -711,10 +711,4 @@ export const SCREENSHOTS: Screenshot[] = [
     caption: 'Coordinates, TPS, ping, armour and PC stats move with one drag in the HUD editor.',
     tag: 'INGAME',
   },
-  {
-    src: asset('/shots/ingame_beach.webp'),
-    title: 'Coastline',
-    caption: 'Open water, hills and a rock outcrop, with the HUD reading on top of the world.',
-    tag: 'WORLD',
-  },
 ];
